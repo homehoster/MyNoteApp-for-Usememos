@@ -23,6 +23,7 @@ const _uploadChunkSize = 2 * 1024 * 1024;
 /// Authentifizierung, HTTP-Transport und JSON-Details bleiben hier gekapselt.
 class MemosApi with MemosApiV1Endpoints implements MemosApiContract {
   final http.Client? _client;
+  @override
   final String base;
   final String token;
 
@@ -79,6 +80,7 @@ class MemosApi with MemosApiV1Endpoints implements MemosApiContract {
     return u;
   }
 
+  @override
   Uri _u(String path, [Map<String, String>? q]) =>
       Uri.parse('$base/api/$path').replace(queryParameters: q);
 
@@ -100,6 +102,7 @@ class MemosApi with MemosApiV1Endpoints implements MemosApiContract {
   }
 
   /// Führt eine authentifizierte HTTP-Anfrage aus und protokolliert ihre Dauer.
+  @override
   Future<http.Response> _send(String method, Uri uri, {String? body}) async {
     await LogService.log('--> $method $uri');
     if (LogService.enabled) await _dns(uri.host);
@@ -139,6 +142,7 @@ class MemosApi with MemosApiV1Endpoints implements MemosApiContract {
   }
 
   /// Wandelt nicht erfolgreiche HTTP-Antworten in [MemosApiException] um.
+  @override
   void _check(http.Response response) {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw MemosApiException(

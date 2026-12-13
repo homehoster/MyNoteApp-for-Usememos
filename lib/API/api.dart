@@ -4,7 +4,7 @@
 /// gegen [MemosApiContract]. Die konkrete Implementierung wird zentral aus
 /// `versions/` bereitgestellt. So bleibt ein späterer Versionswechsel auf die
 /// API-Schicht begrenzt.
-library memos_api;
+library;
 
 export 'api_config.dart';
 export 'api_contract.dart';
