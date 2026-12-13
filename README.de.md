@@ -241,11 +241,10 @@ Weitere Flutter-Grundlagen: <https://docs.flutter.dev/get-started/codelab>
 ```
 lib/
 ├── main.dart                 # Einstiegspunkt, Theme, Widget-Links, App-Lebenszyklus
-├── models/                   # Datenmodelle (Notiz, Aufgabe, Markdown-Parser)
-├── state/                    # State-Management (AppState: Notizen, Sync, Widget)
-├── services/                 # Server-API, lokaler Speicher, Log
-├── screens/                  # Bildschirme (Startseite, Notiz, Einstellungen)
-└── components/                  # Wiederverwendbare Bausteine (Listen-Ansicht)
+├── core/                     # Gemeinsame Sprache und Logging
+├── api/                      # Server-API und API-Versionen
+├── daten/                    # Datenbank, Modelle, Sync und Backup
+└── ui/                       # Bildschirme, Dialoge und UI-Bausteine
 
 android/app/src/main/
 ├── kotlin/…/                 # MainActivity, Widget (Provider, Service, Aktions-Dialog)

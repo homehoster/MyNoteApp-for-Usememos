@@ -1,9 +1,9 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:notiz_app/API/api.dart';
+import 'package:notiz_app/api/api.dart';
 
 void main() {
   group('MemosApi', () {

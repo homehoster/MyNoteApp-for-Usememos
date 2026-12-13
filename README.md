@@ -253,11 +253,10 @@ More Flutter basics: [https://docs.flutter.dev/get-started/codelab](https://docs
 ```
 lib/
 ├── main.dart                 # Entry point, theme, widget links, app lifecycle
-├── models/                   # Data models (note, task, Markdown parser)
-├── state/                    # State management (AppState: notes, sync, widget)
-├── services/                 # Server API, local storage, log
-├── screens/                  # Screens (home, note, settings)
-└── components/                  # Reusable building blocks (list view)
+├── core/                     # Shared localization and logging
+├── api/                      # Server API and API versions
+├── daten/                    # Database, models, sync, and backup
+└── ui/                       # Screens, dialogs, and reusable UI components
 
 android/app/src/main/
 ├── kotlin/…/                 # MainActivity, widget (provider, service, action dialog)

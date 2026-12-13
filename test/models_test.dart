@@ -1,7 +1,7 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:notiz_app/Daten/Modelle/note.dart';
-import 'package:notiz_app/Daten/Modelle/saved_view.dart';
-import 'package:notiz_app/Daten/Modelle/space.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:notiz_app/daten/modelle/note.dart';
+import 'package:notiz_app/daten/modelle/saved_view.dart';
+import 'package:notiz_app/daten/modelle/space.dart';
 
 void main() {
   group('Note', () {

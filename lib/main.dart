@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:provider/provider.dart';
 
-import 'UI/Hauptanzeige/home_screen.dart';
-import 'UI/Notiz/note_screen.dart';
-import 'Daten/app_state.dart';
-import 'UI/Helfer/theme.dart';
+import 'ui/hauptanzeige/home_screen.dart';
+import 'ui/notiz/note_screen.dart';
+import 'daten/app_state.dart';
+import 'ui/helfer/theme.dart';
 import 'core/locales.dart';
 
 final navKey = GlobalKey<NavigatorState>();
@@ -123,9 +123,9 @@ class _NotizAppState extends State<NotizApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     // Nur Sprachen, für die Flutter Material-Texte mitbringt
-    final materialSupported = [
-      for (final c in Locales.available) Locale(c),
-    ].where(GlobalMaterialLocalizations.delegate.isSupported).toList();
+    final materialSupported = [for (final c in Locales.available) Locale(c)]
+        .where(GlobalMaterialLocalizations.delegate.isSupported)
+        .toList();
 
     final active = Locale(Locales.active);
     final effective = materialSupported.contains(active)
@@ -135,7 +135,7 @@ class _NotizAppState extends State<NotizApp> with WidgetsBindingObserver {
     return MaterialApp(
       navigatorKey: navKey,
       title: tr('app_title'),
-      locale: effective,        
+      locale: effective,
       supportedLocales: materialSupported,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       themeMode: switch (s.themeSelection) {

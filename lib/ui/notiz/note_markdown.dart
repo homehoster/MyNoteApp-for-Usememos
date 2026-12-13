@@ -1,0 +1,66 @@
+﻿import 'package:material_ui/material_ui.dart';
+
+import '../../daten/modelle/note.dart';
+import '../../core/locales.dart';
+import 'note_fuss.dart';
+import 'note_toolbar.dart';
+
+/// Markdown-Modus (Modus 2): Rohtext mit Werkzeugleiste.
+class NoteMarkdownBody extends StatelessWidget {
+  final Note note;
+  final TextEditingController controller;
+  final UndoHistoryController undoController;
+  final ScrollController scrollController;
+  final bool assistedEditingEnabled;
+
+  /// Wird nach jeder Textänderung aufgerufen (löst das Speichern aus).
+  final VoidCallback onChanged;
+  final ValueChanged<String?> onOpenLink;
+  final ValueChanged<Note> onOpenNote;
+
+  const NoteMarkdownBody({
+    super.key,
+    required this.note,
+    required this.controller,
+    required this.undoController,
+    required this.scrollController,
+    required this.assistedEditingEnabled,
+    required this.onChanged,
+    required this.onOpenLink,
+    required this.onOpenNote,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        NoteToolbar(
+          controller: controller,
+          undoController: undoController,
+          assistedEditingEnabled: assistedEditingEnabled,
+          onChanged: onChanged,
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: TextField(
+              controller: controller,
+              scrollController: scrollController,
+              undoController: undoController,
+              maxLines: null,
+              expands: true,
+              textAlignVertical: TextAlignVertical.top,
+              onChanged: (_) => onChanged(),
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 14),
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                hintText: tr('write_note'),
+              ),
+            ),
+          ),
+        ),
+        NoteFooter(note: note, onOpenLink: onOpenLink, onOpenNote: onOpenNote),
+      ],
+    );
+  }
+}

@@ -2,7 +2,7 @@
 
 Stand: Umstellung auf die Aufteilung **UI / Daten / API**. Verhalten und Texte der App wurden nicht geändert, es wurden nur Dateien verschoben, Imports angepasst und große Dateien aufgeteilt.
 
-> Hinweis: Die Struktur wurde noch nicht kompiliert. Nach dem Einspielen bitte `flutter analyze` und `flutter test` ausführen (siehe [Testen](#testen)).
+> Hinweis: Die Struktur ist in Arbeit; nach Änderungen bitte `flutter analyze` und `flutter test` ausführen (siehe [Testen](#testen)).
 
 ## Hauptordner
 
@@ -10,11 +10,11 @@ Stand: Umstellung auf die Aufteilung **UI / Daten / API**. Verhalten und Texte d
 lib/
 ├── main.dart                     Einstieg, Widget-Links, App-Lebenszyklus
 │
-├── core/                         Von allen Schichten genutzt, ohne UI/Daten-Wissen
+├── core/                         Von allen Schichten genutzt, ohne ui/daten-Wissen
 │   ├── locales.dart              Sprachdateien laden, tr()
 │   └── log.dart                  Logdatei
 │
-├── API/                          Alles rund um den Server
+├── api/                          Alles rund um den Server
 │   ├── api.dart                  Zentraler Zugangspunkt (exportiert die übrigen Dateien)
 │   ├── api_contract.dart         Schnittstelle, die jede API-Version erfüllen muss
 │   ├── api_config.dart           Serveradresse-Normalisierung, Versionsauswahl
@@ -23,21 +23,21 @@ lib/
 │       ├── api_v1.dart           Client für API v1
 │       └── api_v1_endpoints.dart Endpunkte von v1 (part-Datei)
 │
-├── Daten/                        Zustand, Datenbank, Sync
+├── daten/                        Zustand, Datenbank, Sync
 │   ├── app_state.dart            Zentraler Zustand und Einstellungen (provider)
-│   ├── Modelle/                  note, space, saved_view
-│   ├── AppDB/                    SQLite: schema, local_store, local_data, store.dart
-│   ├── Medien/                   attachment_service
-│   ├── Sync/                     sync_service (Senden, Abgleich, mergeNotes)
-│   └── Backup/                   backup_service, backup_archive (ZIP)
+│   ├── modelle/                  note, space, saved_view
+│   ├── appdb/                    SQLite: schema, local_store, local_data, store.dart
+│   ├── medien/                   attachment_service
+│   ├── sync/                     sync_service (Senden, Abgleich, mergeNotes)
+│   └── backup/                   backup_service, backup_archive (ZIP)
 │
-└── UI/                           Alles, was der Nutzer sieht
-    ├── Hauptanzeige/             home_screen, home_drawer, note_card, note_preview
-    ├── Notiz/                    Notizbildschirm und seine Bausteine
-    ├── Einstellungen/            settings_screen + Abschnitte/
-    ├── Dialoge/                  drawing, memo_search, space, view
-    ├── Helfer/                   Markdown-Parser, Suche, Medien-Aktionen, Theme, kleine Helfer
-    └── Widget/                   widget_service (Dart-Seite des Homescreen-Widgets)
+└── ui/                           Alles, was der Nutzer sieht
+    ├── hauptanzeige/             home_screen, home_drawer, note_card, note_preview
+    ├── notiz/                    Notizbildschirm und seine Bausteine
+    ├── einstellungen/            settings_screen + abschnitte/
+    ├── dialoge/                  drawing, memo_search, space, view
+    ├── helfer/                   Markdown-Parser, Suche, Medien-Aktionen, Theme, kleine Helfer
+    └── widget/                   widget_service (Dart-Seite des Homescreen-Widgets)
 ```
 
 Die Android-Seite des Widgets (Kotlin, Layouts) liegt unverändert unter `android/app/src/main/`, die iOS-Quellen unter `ios_widget_source/`.
@@ -46,36 +46,36 @@ Die Android-Seite des Widgets (Kotlin, Layouts) liegt unverändert unter `androi
 
 | Bisher | Neu |
 | :--- | :--- |
-| `screens/home_screen.dart`, `components/home/*` | `UI/Hauptanzeige/` |
-| `screens/note_screen.dart` | `UI/Notiz/note_screen.dart` (aufgeteilt, siehe unten) |
-| `components/note_editor/*` (Anhänge, Standort, Verknüpfungen, Werkzeugleiste, Listen-Editor) | `UI/Notiz/` |
-| `components/note_editor/note_media_actions.dart`, `note_search_bar.dart` | `UI/Helfer/` |
-| `screens/settings_screen.dart` | `UI/Einstellungen/settings_screen.dart` (aufgeteilt) |
-| `components/language_section.dart` | `UI/Einstellungen/Abschnitte/` |
-| `dialogs/*` | `UI/Dialoge/` |
-| `components/show_message.dart`, `menu_helpers.dart`, `app_version_text.dart`, `markdown_image_blocker.dart` | `UI/Helfer/` |
-| `models/task_doc.dart`, `models/note_toc.dart` (Markdown-Verarbeitung) | `UI/Helfer/` |
-| Theme aus `main.dart` | `UI/Helfer/theme.dart` |
-| `services/widget_service.dart` | `UI/Widget/` |
-| `models/note.dart`, `space.dart`, `saved_view.dart` | `Daten/Modelle/` |
-| `services/store.dart`, `services/store/*` (außer Backup) | `Daten/AppDB/` |
-| `services/store/backup_archive.dart`, `services/backup_service.dart` | `Daten/Backup/` |
-| `services/attachment_service.dart` | `Daten/Medien/` |
-| `services/sync_service.dart` | `Daten/Sync/` |
-| `state/app_state.dart` | `Daten/app_state.dart` |
-| `services/api.dart` | `API/` (Eigene Lösung mit Vertrag, Version und Factory) |
+| `screens/home_screen.dart`, `components/home/*` | `ui/hauptanzeige/` |
+| `screens/note_screen.dart` | `ui/notiz/note_screen.dart` (aufgeteilt, siehe unten) |
+| `components/note_editor/*` | `ui/notiz/` |
+| `components/note_editor/note_media_actions.dart`, `note_search_bar.dart` | `ui/helfer/` |
+| `screens/settings_screen.dart` | `ui/einstellungen/settings_screen.dart` (aufgeteilt) |
+| `components/language_section.dart` | `ui/einstellungen/abschnitte/` |
+| `dialogs/*` | `ui/dialoge/` |
+| `components/show_message.dart`, `menu_helpers.dart`, `app_version_text.dart`, `markdown_image_blocker.dart` | `ui/helfer/` |
+| `models/task_doc.dart`, `models/note_toc.dart` | `ui/helfer/` |
+| Theme aus `main.dart` | `ui/helfer/theme.dart` |
+| `services/widget_service.dart` | `ui/widget/` |
+| `daten/modelle/note.dart`, `space.dart`, `saved_view.dart` | `daten/modelle/` |
+| `services/store.dart`, `services/store/*` (außer Backup) | `daten/appdb/` |
+| `services/store/backup_archive.dart`, `services/backup_service.dart` | `daten/backup/` |
+| `services/attachment_service.dart` | `daten/medien/` |
+| `services/sync_service.dart` | `daten/sync/` |
+| `state/app_state.dart` | `daten/app_state.dart` |
+| `services/api.dart` | `api/` (Eigene Lösung mit Vertrag, Version und Factory) |
 | `services/locales.dart`, `services/log.dart` | `core/` |
 
 Abweichungen von der ersten Planung:
 
-- `app_state.dart` liegt in `Daten/`, nicht in `UI/Helfer/`. Er hält Zustand und koordiniert Sync, Datenbank und Backup, die UI liest ihn nur.
-- Dialoge liegen in `UI/Dialoge/` statt `UI/Helfer/Dialoge/`.
-- Der Ordner heißt `UI/Notiz/` (Einzahl) und `Daten/Modelle/`.
-- Es gibt zusätzlich `core/` und `Daten/Backup/`.
+- `app_state.dart` liegt in `daten/`, nicht in `ui/helfer/`. Er hält Zustand und koordiniert Sync, Datenbank und Backup, die UI liest ihn nur.
+- Dialoge liegen in `ui/dialoge/` statt `ui/helfer/dialoge/`.
+- Der Ordner heißt `ui/notiz/` (Einzahl) und `daten/modelle/`.
+- Es gibt zusätzlich `core/` und `daten/backup/`.
 
 ## 2. API-Architektur
 
-Die übrige App spricht den Server nur über `API/api.dart` an. Ändert sich die API, soll nur dieser Ordner angepasst werden.
+Die übrige App spricht den Server nur über `api/api.dart` an. Ändert sich die API, soll nur dieser Ordner angepasst werden.
 
 | Datei | Aufgabe |
 | :--- | :--- |
@@ -94,13 +94,13 @@ Die übrige App spricht den Server nur über `API/api.dart` an. Ändert sich die
 
 `AppState`, `SyncService` und `AttachmentService` kennen nur `MemosApiContract` und müssen nicht angepasst werden.
 
-**Offen:** Das Mapping des Server-JSON (`Note.fromServer`, `MemoSpace.fromServer` usw.) steckt noch in den Modellen. Bei einer v2 mit anderem JSON müssten diese Stellen ebenfalls angepasst oder in `API/` verlagert werden.
+**Offen:** Das Mapping des Server-JSON (`Note.fromServer`, `MemoSpace.fromServer` usw.) steckt noch in den Modellen. Bei einer v2 mit anderem JSON müssten diese Stellen ebenfalls angepasst oder in `api/` verlagert werden.
 
 ## 3. Aufteilung der großen Bildschirme
 
 ### Einstellungen
 
-`settings_screen.dart` setzt nur noch die Abschnitte zusammen und zeigt das Fehler-Banner. Jeder Abschnitt in `UI/Einstellungen/Abschnitte/` hat seine eigene Logik:
+`settings_screen.dart` setzt nur noch die Abschnitte zusammen und zeigt das Fehler-Banner. Jeder Abschnitt in `ui/einstellungen/abschnitte/` hat seine eigene Logik:
 
 | Datei | Inhalt |
 | :--- | :--- |
@@ -136,22 +136,22 @@ Die übrige App spricht den Server nur über `API/api.dart` an. Ändert sich die
 
 Erlaubte Richtung: `UI → Daten → API`. `core/` darf von überall importiert werden.
 
-Bekannte Ausnahme: `Daten/app_state.dart` importiert `UI/Widget/widget_service.dart`. Soll die Regel streng gelten, wandert `widget_service.dart` nach `Daten/Widget/`.
+Bekannte Ausnahme: `daten/app_state.dart` importiert `ui/widget/widget_service.dart`. Soll die Regel streng gelten, wandert `widget_service.dart` nach `daten/widget/`.
 
 ## 5. Wo ändere ich was?
 
 | Ich möchte … | Ordner / Datei |
 | :--- | :--- |
-| Serveradresse, Pfade oder Endpunkte ändern | `API/versions/` |
-| eine neue API-Version einführen | `API/` (siehe Abschnitt 2) |
-| ändern, wann und wie gesendet wird | `Daten/Sync/sync_service.dart` |
-| eine Tabelle ergänzen | `Daten/AppDB/schema.dart` (Version erhöhen, `NoteWidgetService.kt` prüfen) |
-| das Backup-Format oder -Ziel ändern | `Daten/Backup/` |
-| Anhänge speichern oder laden | `Daten/Medien/attachment_service.dart` |
-| einen Einstellungsabschnitt ändern | `UI/Einstellungen/Abschnitte/` |
-| den Notizbildschirm ändern | `UI/Notiz/` |
-| das Seitenmenü oder die Notizkarte ändern | `UI/Hauptanzeige/` |
-| Farben und Themes ändern | `UI/Helfer/theme.dart` |
+| Serveradresse, Pfade oder Endpunkte ändern | `api/versions/` |
+| eine neue API-Version einführen | `api/` (siehe Abschnitt 2) |
+| ändern, wann und wie gesendet wird | `daten/sync/sync_service.dart` |
+| eine Tabelle ergänzen | `daten/appdb/schema.dart` (Version erhöhen, `NoteWidgetService.kt` prüfen) |
+| das Backup-Format oder -Ziel ändern | `daten/backup/` |
+| Anhänge speichern oder laden | `daten/medien/attachment_service.dart` |
+| einen Einstellungsabschnitt ändern | `ui/einstellungen/abschnitte/` |
+| den Notizbildschirm ändern | `ui/notiz/` |
+| das Seitenmenü oder die Notizkarte ändern | `ui/hauptanzeige/` |
+| Farben und Themes ändern | `ui/helfer/theme.dart` |
 | Texte und Sprachen | `core/locales.dart`, `asset/locales/` |
 
 ## Testen
@@ -170,5 +170,4 @@ Die Tests in `test/` wurden an die neuen Pfade angepasst (`package:notiz_app/…
 ## Noch offen
 
 * Suche in der Notiz aus `note_screen.dart` auslagern (setzt eine eigene Controller-Klasse voraus).
-* JSON-Mapping des Servers aus den Modellen nach `API/` verlagern.
-* README und `docs/DOKUMENTATION.*.md` nennen noch die alten Pfade.
+* JSON-Mapping des Servers aus den Modellen nach `api/` verlagern.
