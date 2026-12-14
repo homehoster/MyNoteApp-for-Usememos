@@ -11,12 +11,12 @@ import 'core/locales.dart';
 
 final navKey = GlobalKey<NavigatorState>();
 const _widgetChannel = MethodChannel(
-  'com.github.homehoster.meine_notizen/widget',
+  'com.github.homehoster.mynoteapp/widget',
 );
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await HomeWidget.setAppGroupId('group.com.github.homehoster.meine_notizen');
+  await HomeWidget.setAppGroupId('group.com.github.homehoster.mynoteapp');
   final state = AppState();
   await state.init();
   runApp(ChangeNotifierProvider.value(value: state, child: const NotizApp()));

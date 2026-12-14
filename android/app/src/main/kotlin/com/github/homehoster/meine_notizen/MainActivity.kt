@@ -1,4 +1,4 @@
-package com.github.homehoster.meine_notizen
+package com.github.homehoster.mynoteapp
 
 import android.content.Intent
 import android.net.Uri
@@ -7,7 +7,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
-    private val widgetChannelName = "com.github.homehoster.meine_notizen/widget"
+    private val widgetChannelName = "com.github.homehoster.mynoteapp/widget"
     private var widgetUriChannel: MethodChannel? = null
     private var widgetChannelReady = false
     private var pendingWidgetUri: String? = null

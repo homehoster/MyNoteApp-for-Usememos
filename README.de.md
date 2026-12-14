@@ -13,7 +13,7 @@
 
 Die aktuelle Android-Version steht direkt über die GitHub Releases zum Download bereit:
 
-👉 **[Neueste APK herunterladen](https://github.com/homehoster/meine_notizen/releases)*
+👉 **[Neueste APK herunterladen](https://github.com/homehoster/MyNoteApp-for-Usememos/releases)*
 *
 
 „Meine Notizen“ ist eine Notiz-App für Android und iOS. Sie funktioniert **eigenständig** – alle Notizen liegen lokal auf dem Gerät und sind auch ohne Internet verfügbar. Wer eine eigene Instanz von **[Memos](https://usememos.com)** (usememos) betreibt, kann die App zusätzlich mit diesem Server **synchronisieren**.

@@ -593,7 +593,7 @@ Only on **app start**, when **returning to the app**, and when **going to the ba
 
 | Setting | Value |
 |---------|-------|
-| Package / application ID | `com.github.homehoster.meine_notizen` |
+| Package / application ID | `com.github.homehoster.mynoteapp` |
 | App name | „Meine Notizen“ (“My Notes”) |
 | Java target | 17 |
 | Android Gradle Plugin / Kotlin | 9.1.1 / 2.4.0 (see `settings.gradle.kts`) |
@@ -612,7 +612,7 @@ The widget is registered as a `receiver` (`NoteWidgetProvider`) and a `service` 
 
 The Dart code runs on iOS. Not **yet** implemented:
 
-- **Widget:** WidgetKit extension `NoteWidget` with App Group `group.com.github.homehoster.meine_notizen` (the app already calls `HomeWidget.setAppGroupId`).
+- **Widget:** WidgetKit extension `NoteWidget` with App Group `group.com.github.homehoster.mynoteapp` (the app already calls `HomeWidget.setAppGroupId`).
 - **URL scheme:** `notizapp` must be registered in `Info.plist`; iOS also needs its own handling for these links, since `MainActivity.kt` only covers Android.
 - **HTTP:** For unencrypted connections iOS needs an entry in `Info.plist` (`NSAppTransportSecurity`, e.g. `NSAllowsLocalNetworking` for home network addresses).
 

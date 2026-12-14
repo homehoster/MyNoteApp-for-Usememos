@@ -82,7 +82,7 @@ android {
 
 ### A) Convert Keystore to Base64 (PowerShell)
 ```powershell
-cd Pfad\zu\deinem\Keyordner\
+cd Path\to\your\keyfolder
 [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path "app-release-key.p12"))) | Set-Clipboard
 ```
 

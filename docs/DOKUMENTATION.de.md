@@ -626,7 +626,7 @@ Nur beim **App-Start**, beim **Zurückkehren in die App** und beim **Wechsel in 
 
 | Einstellung | Wert |
 |-------------|------|
-| Paket / Application ID | `com.github.homehoster.meine_notizen` |
+| Paket / Application ID | `com.github.homehoster.mynoteapp` |
 | App-Name | „Meine Notizen“ |
 | Java-Ziel | 17 |
 | Android Gradle Plugin / Kotlin | 9.1.1 / 2.4.0 (siehe `settings.gradle.kts`) |
@@ -645,7 +645,7 @@ Das Widget ist als `receiver` (`NoteWidgetProvider`) und `service` (`NoteWidgetS
 
 Der Dart-Code läuft auf iOS. Noch **nicht** umgesetzt:
 
-- **Widget:** WidgetKit-Erweiterung `NoteWidget` mit App Group `group.com.github.homehoster.meine_notizen` (die App ruft `HomeWidget.setAppGroupId` bereits auf).
+- **Widget:** WidgetKit-Erweiterung `NoteWidget` mit App Group `group.com.github.homehoster.mynoteapp` (die App ruft `HomeWidget.setAppGroupId` bereits auf).
 - **URL-Schema:** `notizapp` muss in der `Info.plist` registriert werden; außerdem braucht iOS für diese Links eine eigene Verarbeitung, da `MainActivity.kt` nur Android abdeckt.
 - **HTTP:** Für unverschlüsselte Verbindungen braucht iOS einen Eintrag in `Info.plist` (`NSAppTransportSecurity`, z. B. `NSAllowsLocalNetworking` für Heimnetz-Adressen).
 

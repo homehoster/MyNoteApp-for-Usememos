@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.github.homehoster.meine_notizen"
+    namespace = "com.github.homehoster.mynoteapp"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -14,7 +14,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.github.homehoster.meine_notizen"
+        applicationId = "com.github.homehoster.mynoteapp"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

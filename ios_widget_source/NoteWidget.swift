@@ -1,7 +1,7 @@
 import WidgetKit
 import SwiftUI
 
-let appGroup = "group.com.github.homehoster.meine_notizen"
+let appGroup = "group.com.github.homehoster.mynoteapp"
 
 struct NoteEntry: TimelineEntry {
     let date: Date

@@ -1,4 +1,4 @@
-package com.github.homehoster.meine_notizen
+package com.github.homehoster.mynoteapp
 
 import android.content.Context
 import android.content.Intent

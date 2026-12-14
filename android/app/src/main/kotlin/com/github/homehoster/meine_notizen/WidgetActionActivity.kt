@@ -1,4 +1,4 @@
-package com.github.homehoster.meine_notizen
+package com.github.homehoster.mynoteapp
 
 import android.app.Activity
 import android.app.AlertDialog

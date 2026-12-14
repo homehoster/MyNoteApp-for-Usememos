@@ -13,7 +13,7 @@
 
 The latest Android version is available directly from GitHub Releases:
 
-👉 **[Download the latest APK](https://github.com/homehoster/meine_notizen/releases)*
+👉 **[Download the latest APK](https://github.com/homehoster/MyNoteApp-for-Usememos/releases)*
 *
 
 "My Notes" is a note app for Android and iOS. It works **standalone**: all notes are stored locally on the device and are available even without internet. If you run your own instance of **[Memos](https://usememos.com)** (usememos), the app can also **synchronize** with that server.
