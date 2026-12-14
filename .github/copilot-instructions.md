@@ -21,3 +21,7 @@
 # Testing & Fehlerbehandlung
 - Schreibe für jede neue Funktion direkt einen passenden Unit-Test in einer separaten Test-Datei.
 - Baue grundlegende Fehlerprüfungen ein (z. B. prüfen, ob erwartete Daten überhaupt vorhanden sind), damit das Programm nicht unerwartet abstürzt.
+
+# Datenschutz & Sicherheit
+- Achte darauf, dass keine sensiblen Daten (wie Passwörter oder API-Keys) im Code oder in den Tests hardcodiert werden.
+- Lies, öffne oder durchsuche keine Dateien, die Git tatsächlich ignoriert. Führe auch keine Befehle aus, die solche Dateien untersuchen könnten. Falls eine Aufgabe das erfordert, frage zuerst um Erlaubnis.
