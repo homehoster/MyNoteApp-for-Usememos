@@ -77,7 +77,7 @@ android {
         }
     }
 ```
-
+ 
 ## 4. GitHub Actions einrichten
 
 ### A) Keystore in Base64 umwandeln (PowerShell)
