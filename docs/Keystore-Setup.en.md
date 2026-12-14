@@ -8,7 +8,7 @@ Generate the key on your primary machine using PowerShell:
 
 ```powershell
 cd Path\to\your\keyfolder
-keytool -genkey -v -keystore .\app-dev-key.p12 -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias devkey
+keytool -genkey -v -keystore .\app-dev-key.p12 -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias releasekey
 ```
 * **Backup:** Store the `.p12` file along with its passwords securely in a password manager and copy it locally to all other development machines.
 * **Git Protection:** Add `*.p12`, `*.jks`, `*.keystore`, and `key.properties` to your `.gitignore` file so they are never committed to the repository.
@@ -20,7 +20,7 @@ Create the local file `android/key.properties` on each development machine:
 ```properties
 storePassword=YOUR_PASSWORD
 keyPassword=YOUR_PASSWORD
-keyAlias=devkey
+keyAlias=releasekey
 storeFile=Path\\to\\your\\keyfolder\\app-dev-key.p12
 ```
 ## 3. Gradle Integration (`android/app/build.gradle.kts`)
@@ -90,7 +90,7 @@ Navigate to **Settings → Secrets and variables → Actions** and add the follo
 * `KEYSTORE_BASE64`: Content from your clipboard
 * `STORE_PASSWORD`: Keystore password
 * `KEY_PASSWORD`: Alias password
-* `KEY_ALIAS`: `devkey`
+* `KEY_ALIAS`: `releasekey`
 
 ### C) Add Workflow Steps (`.github\workflows\release-apk.yml`)
 ```yaml
