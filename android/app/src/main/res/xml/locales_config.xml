@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ab Android 13 (API 33) kann der Nutzer unter Einstellungen → Apps → [App] → Sprache 
+    eine andere Sprache für diese App wählen als die Systemsprache. Dieser Eintrag 
+    erscheint nur, wenn die App ihre unterstützten Sprachen deklariert. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en"/>
+    <locale android:name="de"/>
+    <locale android:name="fr"/>
+    <locale android:name="lt"/>
+    <locale android:name="pl"/>
+    <locale android:name="pt"/>
+    <locale android:name="es"/>
+    
+</locale-config>
