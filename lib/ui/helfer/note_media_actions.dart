@@ -25,6 +25,7 @@ enum NoteAddAction {
   markImage,
   audio,
   location,
+  mapLocation,
   memoReference,
 }
 
@@ -106,6 +107,11 @@ Future<NoteAddAction?> showNoteAddMenu(
                 leading: const Icon(Icons.location_on_outlined),
                 title: Text(tr('add_location')),
                 onTap: () => Navigator.pop(context, NoteAddAction.location),
+              ),
+              ListTile(
+                leading: const Icon(Icons.location_on_outlined),
+                title: Text(tr('add_selected_location')),
+                onTap: () => Navigator.pop(context, NoteAddAction.mapLocation),
               ),
               ListTile(
                 leading: const Icon(Icons.link),

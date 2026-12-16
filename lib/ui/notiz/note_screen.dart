@@ -15,12 +15,13 @@ import 'note_location_section.dart';
 import '../helfer/note_media_actions.dart';
 import 'note_relation_section.dart';
 import 'note_appbar_aktionen.dart';
-import 'note_inhaltsverzeichnis.dart';
+import 'note_drawer.dart';
 import 'note_modus_umschalter.dart';
 import 'note_ansicht.dart';
 import 'note_markdown.dart';
 import '../helfer/note_search_bar.dart';
 import 'note_suported_edit.dart';
+import 'note_location_selection.dart';
 
 const _compactFooterSectionExtent = 97.0;
 
@@ -427,6 +428,8 @@ class _NoteScreenState extends State<NoteScreen> {
         await media.recordAudio(context);
       case NoteAddAction.location:
         await addCurrentLocation(context, s, widget.note);
+      case NoteAddAction.mapLocation:
+        await addLocationFromMap(context, s, widget.note);
       case NoteAddAction.memoReference:
         await addMemoReference(context, s, widget.note);
     }

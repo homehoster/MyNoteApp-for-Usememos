@@ -305,7 +305,6 @@ class _NoteAttachmentSectionState extends State<NoteAttachmentSection> {
           note: note,
           location: location,
           compact: compact,
-          onOpenLink: widget.onOpenLink,
         ),
     ];
 
