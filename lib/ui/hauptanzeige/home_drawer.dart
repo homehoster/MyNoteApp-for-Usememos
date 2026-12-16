@@ -330,7 +330,7 @@ class HomeDrawer extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: AppVersionText(
               showBuild: false,
-              prefix: 'meine Notizen v',
+              prefix: '${tr('my_notes')} v',
               style: TextStyle(color: Colors.grey[400], fontSize: 11),
             ),
           ),

@@ -124,7 +124,7 @@ Die übrige App spricht den Server nur über `api/api.dart` an. Ändert sich die
 | `note_markdown.dart` | Markdown-Modus mit Werkzeugleiste |
 | `note_appbar_aktionen.dart` | Sichtbarkeit, Widget-Schalter, Weiter-Menü |
 | `note_modus_umschalter.dart` | Umschalter Ansicht / Editor / Markdown |
-| `note_inhaltsverzeichnis.dart` | Inhaltsverzeichnis-Menü |
+| `note_drawer.dart` | Inhaltsverzeichnis-Menü |
 | `note_fuss.dart` | Anhänge und Verknüpfungen unter dem Text |
 
 ## 4. Grundprinzip und Abhängigkeitsregel

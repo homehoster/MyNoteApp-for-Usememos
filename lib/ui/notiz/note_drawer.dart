@@ -1,7 +1,10 @@
 ﻿import 'package:material_ui/material_ui.dart';
 
 import '../../core/locales.dart';
+import '../hauptanzeige/home_screen.dart';
 import '../helfer/note_toc.dart';
+import '../einstellungen/settings_screen.dart';
+import '../helfer/app_version_text.dart';
 
 /// Seitenmenü mit dem Inhaltsverzeichnis (Überschriften) der Notiz.
 class NoteContentsDrawer extends StatelessWidget {
@@ -29,7 +32,15 @@ class NoteContentsDrawer extends StatelessWidget {
               leading: IconButton(
                 tooltip: tr('close_contents'),
                 icon: const Icon(Icons.arrow_back),
-                onPressed: onClose,
+                onPressed: () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const HomeScreen(),
+                    ),
+                  );
+                },
               ),
               title: Text(
                 tr('table_of_contents'),
@@ -56,6 +67,30 @@ class NoteContentsDrawer extends StatelessWidget {
                     onTap: () => onSelect(entry.offset),
                   );
                 },
+              ),
+            ),
+            // Unten verankert: Einstellungen und App-Version.
+          const Divider(height: 1),
+          ListTile(
+            dense: true,
+            leading: const Icon(Icons.settings_outlined),
+            title: Text(tr('settings')),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const SettingsScreen()),
+              );
+            },
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Center(
+                child: AppVersionText(
+                  showBuild: false,
+                  prefix: '${tr('my_notes')} v',
+                  style: TextStyle(color: Colors.grey[400], fontSize: 11),
+                ),
               ),
             ),
           ],
