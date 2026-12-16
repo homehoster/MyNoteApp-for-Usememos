@@ -111,7 +111,7 @@
   "audio_stop": "Aufnahme beenden",
   "audio_failed": "Audioaufnahme fehlgeschlagen: {e}",
   "actual_location": "Aktueller Standort",
-  "location_name_edit": "Standort bezeichnen",
+  "location_name_edit_title": "Standort bezeichnen",
   "location_name_edit_label": "Bezeichnung",
   "location_name_edit_hint": "z. B. Lieblingsplatz",
   "location_add_title": "Standort hinzufügen?",

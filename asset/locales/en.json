@@ -112,7 +112,7 @@
   "selected_location": "Selected Location",
   "add_selected_location": "Add selected location",
   "location_add_title": "Add location?",
-  "location_name_edit": "Edit location name",
+  "location_name_edit_title": "Edit location name",
   "location_name_edit_label": "description",
   "location_name_edit_hint": "e.g. place to be",
   "location_add_body": "The current location will be attached to this note and synchronized with the Memos server.",

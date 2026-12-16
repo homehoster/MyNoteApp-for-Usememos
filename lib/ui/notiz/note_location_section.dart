@@ -41,12 +41,12 @@ class NoteLocationTile extends StatelessWidget {
         children: [
           // Standort bearbeiten
           IconButton(
-            tooltip: tr('location_edit'),
+            tooltip: tr('location_name_edit_title'),
             icon: const Icon(Icons.edit_outlined),
-            onPressed: null
-            // note.busy
-            //     ? null
-            //     : () => _editLocationName(note, context, location.latitude, location.longitude, location.placeholder),
+            onPressed:  null
+                // note.busy
+                // ? null
+                // : () => _editLocationName(note, context, location.latitude, location.longitude, location.placeholder),
           ),
           // Standort entfernen
           IconButton(
@@ -90,7 +90,7 @@ Future<void> _editLocationName(
   final name = await showDialog<String>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: Text(tr('location_edit')),
+      title: Text(tr('location_name_edit_title')),
       content: TextField(
         controller: controller,
         autofocus: true,
@@ -103,7 +103,9 @@ Future<void> _editLocationName(
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(dialogContext),
+          onPressed: () {
+            Navigator.pop(dialogContext);
+          }, 
           child: Text(tr('cancel')),
         ),
         FilledButton(
