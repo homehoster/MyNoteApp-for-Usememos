@@ -112,6 +112,7 @@
   "selected_location": "Selected Location",
   "add_selected_location": "Add selected location",
   "location_add_title": "Add location?",
+  "location_openmap_use_this_location": "Use this location",
   "location_name_edit_title": "Edit location name",
   "location_name_edit_label": "description",
   "location_name_edit_hint": "e.g. place to be",

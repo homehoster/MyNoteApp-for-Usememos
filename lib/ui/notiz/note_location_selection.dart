@@ -179,7 +179,7 @@ class _StandortAuswahlScreenState
           padding: const EdgeInsets.all(16),
           child: FilledButton.icon(
             icon: const Icon(Icons.check),
-            label: const Text('Diesen Standort übernehmen'),
+            label: Text(tr('location_openmap_use_this_location')),
             onPressed: () {
               Navigator.pop(context, _selectedPosition);
             },
