@@ -20,17 +20,17 @@ class NoteModeSwitch extends StatelessWidget {
         showSelectedIcon: false,
         segments: [
           ButtonSegment(
-            value: 0,
+            value: 0, // Ansicht
             icon: const Icon(Icons.visibility_outlined),
             label: Text(tr('view')),
           ),
           ButtonSegment(
-            value: 1,
+            value: 1, // Editor
             icon: const Icon(Icons.edit_note),
             label: Text(tr('mode_editor')),
           ),
           const ButtonSegment(
-            value: 2,
+            value: 2, // Markdown
             icon: Icon(Icons.code),
             label: Text('Markdown'),
           ),

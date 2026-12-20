@@ -51,6 +51,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         // if no key availibe it use the local debug.keystore
         // risk: in case of a new key Android cannot install a update
         release {
