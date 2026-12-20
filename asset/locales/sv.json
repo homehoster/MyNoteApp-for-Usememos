@@ -87,7 +87,7 @@
   "mark_image": "Markera bild",
   "drawing": "Teckning / markering",
   "record_audio": "Spela in ljud",
-  "add_location": "Lägg till aktuell plats",
+  "add_actual_location": "Lägg till aktuell plats",
   "add_linked_note": "Lägg till länkad anteckning",
   "vis_public": "Offentlig",
   "vis_protected": "För medlemmar",

@@ -105,7 +105,7 @@ Future<NoteAddAction?> showNoteAddMenu(
               ),
               ListTile(
                 leading: const Icon(Icons.location_on_outlined),
-                title: Text(tr('add_location')),
+                title: Text(tr('add_actual_location')),
                 onTap: () => Navigator.pop(context, NoteAddAction.location),
               ),
               ListTile(

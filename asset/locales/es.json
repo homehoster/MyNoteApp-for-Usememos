@@ -87,7 +87,7 @@
   "mark_image": "Marcar imagen",
   "drawing": "Dibujo / marca",
   "record_audio": "Grabar audio",
-  "add_location": "Añadir ubicación actual",
+  "add_actual_location": "Añadir ubicación actual",
   "add_linked_note": "Añadir nota vinculada",
   "vis_public": "Pública",
   "vis_protected": "Para miembros",

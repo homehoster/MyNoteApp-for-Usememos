@@ -87,7 +87,7 @@
   "mark_image": "Märgi pilt",
   "drawing": "Joonis / märgistus",
   "record_audio": "Salvesta heli",
-  "add_location": "Lisa praegune asukoht",
+  "add_actual_location": "Lisa praegune asukoht",
   "add_linked_note": "Lisa seotud märge",
   "vis_public": "Avalik",
   "vis_protected": "Liikmetele",

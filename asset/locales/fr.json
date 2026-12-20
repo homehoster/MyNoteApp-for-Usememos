@@ -87,7 +87,7 @@
   "mark_image": "Annoter une image",
   "drawing": "Dessin / annotation",
   "record_audio": "Enregistrer un audio",
-  "add_location": "Ajouter la position actuelle",
+  "add_actual_location": "Ajouter la position actuelle",
   "add_linked_note": "Ajouter une note liée",
   "vis_public": "Publique",
   "vis_protected": "Pour les membres",

@@ -87,7 +87,7 @@
   "mark_image": "Označi sliku",
   "drawing": "Crtež / označavanje",
   "record_audio": "Snimi zvuk",
-  "add_location": "Dodaj trenutačnu lokaciju",
+  "add_actual_location": "Dodaj trenutačnu lokaciju",
   "add_linked_note": "Dodaj povezanu bilješku",
   "vis_public": "Javna",
   "vis_protected": "Za članove",

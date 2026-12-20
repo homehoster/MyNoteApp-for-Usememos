@@ -87,7 +87,7 @@
   "mark_image": "Merkitse kuva",
   "drawing": "Piirros / merkintä",
   "record_audio": "Tallenna ääni",
-  "add_location": "Lisää nykyinen sijainti",
+  "add_actual_location": "Lisää nykyinen sijainti",
   "add_linked_note": "Lisää linkitetty muistiinpano",
   "vis_public": "Julkinen",
   "vis_protected": "Jäsenille",
