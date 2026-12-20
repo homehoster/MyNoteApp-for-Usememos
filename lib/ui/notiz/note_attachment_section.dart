@@ -11,7 +11,7 @@ import '../../daten/modelle/note.dart';
 import '../../core/locales.dart';
 import '../../daten/app_state.dart';
 import '../helfer/show_message.dart';
-import 'note_location_section.dart';
+import 'note_location_open_edit.dart';
 
 /// Anhänge, ausstehende Uploads und Standort einer Notiz.
 ///

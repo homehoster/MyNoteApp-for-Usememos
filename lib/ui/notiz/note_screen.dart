@@ -11,7 +11,6 @@ import '../helfer/note_toc.dart';
 import '../helfer/task_doc.dart';
 import '../../core/locales.dart';
 import '../../daten/app_state.dart';
-import 'note_location_section.dart';
 import '../helfer/note_media_actions.dart';
 import 'note_relation_section.dart';
 import 'note_appbar_aktionen.dart';
@@ -21,22 +20,23 @@ import 'note_ansicht.dart';
 import 'note_markdown.dart';
 import '../helfer/note_search_bar.dart';
 import 'note_suported_edit.dart';
-import 'note_location_selection.dart';
+import 'note_location_add.dart';
 
 const _compactFooterSectionExtent = 97.0;
 
 /// Bildschirm zum Lesen und Bearbeiten einer Notiz.
 ///
-/// Der Bildschirm koordiniert nur. Die Bausteine stehen in
-/// `components/note_editor/`:
-///  - `note_toolbar.dart`            – Markdown-Werkzeugleiste
-///  - `note_search_bar.dart`         – Suche in der Notiz (UI und Treffersuche)
-///  - `note_attachment_section.dart` – Anhänge, Uploads, Standort
-///  - `note_location_section.dart`   – Standort-Zeile und „Standort hinzufügen“
-///  - `note_relation_section.dart`   – verknüpfte Notizen
-///  - `note_media_actions.dart`      – „+“-Menü, Datei/Bild/Audio/Zeichnung
-/// Dialoge liegen in `dialogs/`. Interaktive Listen zeichnet
-/// `components/note_editor/note_suported_edit.dart`.
+/// Diese Klasse verwaltet den Notizzustand, die drei Ansichtsmodi, das
+/// Speichern und die Navigation zu Überschriften und internen Links.
+/// Die eigentliche Darstellung wird an kleinere Widgets delegiert:
+///  - `note_ansicht.dart`           – gerenderte Notizansicht
+///  - `note_markdown.dart`          – roher Markdown-Editor mit Werkzeugleiste
+///  - `note_suported_edit.dart`     – interaktive Aufgabenlisten
+///  - `note_search_bar.dart`        – Suche und Treffernavigation
+///  - `note_attachment_section.dart` – Anhänge und Anhangaktionen
+///  - `note_location_section.dart`  – Standort anzeigen und ändern
+///  - `note_relation_section.dart`  – verknüpfte Notizen
+///  - `note_drawer.dart`            – Inhaltsverzeichnis
 ///
 /// Drei Modi (`mode`):
 ///  0 = Ansicht (Markdown gerendert, Listen direkt bearbeitbar)
