@@ -1,33 +1,59 @@
-﻿/// Parst Markdown in Text- und Aufgabenblöcke und schreibt es wieder zurück.
+﻿/// Verarbeitet Markdown als strukturierte Text- und Listensegmente.
+///
+/// Diese Datei verbindet das Markdown im Rohtext mit der interaktiven
+/// Aufgabenansicht: Sie erkennt Listen, bildet verschachtelte Aufgabenbäume,
+/// serialisiert Änderungen zurück zu Markdown und enthält Hilfsfunktionen für
+/// Status, Suche, Sortierung und Entfernen von Aufgaben.
 class Task {
+  /// Sichtbarer Text der Aufgabe.
   String text;
+
+  /// Gibt an, ob diese Aufgabe beziehungsweise alle ihre Unteraufgaben erledigt sind.
   bool done;
+
+  /// Direkt unter dieser Aufgabe eingerückte Unteraufgaben.
   List<Task> children;
+
+  /// Erstellt eine Aufgabe; Unteraufgaben werden bei Bedarf als leere Liste angelegt.
   Task(this.text, {this.done = false, List<Task>? children})
     : children = children ?? [];
 }
 
+/// Art der Markdown-Liste in einem zusammenhängenden Listensegment.
 enum TaskListType { task, bullet, numbered }
 
+/// Gemeinsame Basis für die Segmente eines Notizdokuments.
 abstract class Segment {}
 
+/// Unformatierter Markdown-Text außerhalb einer Liste.
 class TextSeg extends Segment {
   String text;
   TextSeg(this.text);
 }
 
+/// Zusammenhängender Aufgaben-, Aufzählungs- oder nummerierter Listenabschnitt.
 class TaskSeg extends Segment {
   TaskListType type;
   List<Task> roots;
   TaskSeg(this.roots, {this.type = TaskListType.task});
 }
 
+/// Erkennt Checkbox-Aufgaben und ermittelt Einrückung, Status und Text.
 final _taskRe = RegExp(r'^(\s*)[-*] \[([ xX])\] ?(.*)$');
+
+/// Erkennt normale Aufzählungen mit `-` oder `*`.
 final _bulletRe = RegExp(r'^(\s*)[-*] +(.*)$');
+
+/// Erkennt nummerierte Listen wie `1. Aufgabe`.
 final _numberedRe = RegExp(r'^(\s*)\d+\. +(.*)$');
 
+/// Wandelt Tabulatoren in Zwei-Leerzeichen-Einheiten um und berechnet die Einrückungsebene.
 int _level(String ws) => ws.replaceAll('\t', '  ').length ~/ 2;
 
+/// Zerlegt Markdown in Text- und Listensegmente und baut Unteraufgaben nach Einrückung auf.
+///
+/// Direkt aufeinanderfolgende Listen derselben Art werden zu einem Segment
+/// zusammengefasst. Ein Wechsel zu anderem Markdown beendet die aktuelle Liste.
 List<Segment> parseDoc(String content) {
   final segs = <Segment>[];
   final buf = <String>[];
@@ -85,6 +111,11 @@ List<Segment> parseDoc(String content) {
   return segs;
 }
 
+/// Erstellt eine kurze, reine Textvorschau für Listen und Markdown-Abschnitte.
+///
+/// Überschriften, Blockzitate, Links, Bilder und Formatierungszeichen werden
+/// vereinfacht dargestellt. Erledigte Checkbox-Aufgaben werden ausgelassen;
+/// höchstens fünf Zeilen werden zurückgegeben.
 String widgetPreview(String content) {
   final lines = content.split('\n');
   final first = lines.indexWhere((line) => line.trim().isNotEmpty);
@@ -141,6 +172,7 @@ String widgetPreview(String content) {
   return preview.take(5).join('\n');
 }
 
+/// Wandelt einen Aufgabenbaum wieder in Markdown zurück.
 String _tasksToMd(List<Task> ts, int d, TaskListType type) {
   final lines = <String>[];
   var number = 0;
@@ -160,6 +192,7 @@ String _tasksToMd(List<Task> ts, int d, TaskListType type) {
   return lines.join('\n');
 }
 
+/// Wandelt alle Dokumentsegmente in sortiertes, bearbeitbares Markdown zurück.
 String serializeDoc(List<Segment> segs) {
   final parts = <String>[];
   for (final s in segs) {
@@ -202,6 +235,7 @@ List<Task> findTasks(List<Segment> segs, String query, {Task? exclude}) {
   return out;
 }
 
+/// Setzt eine Aufgabe samt allen Unteraufgaben auf denselben Erledigt-Status.
 void _setDone(Task t, bool v) {
   t.done = v;
   for (final c in t.children) {
@@ -209,6 +243,9 @@ void _setDone(Task t, bool v) {
   }
 }
 
+/// Berechnet Elternstatus aus den Unteraufgaben neu.
+///
+/// Eine Elternaufgabe ist erledigt, sobald alle direkten Unteraufgaben erledigt sind.
 void syncParents(List<Task> ts) {
   for (final t in ts) {
     if (t.children.isNotEmpty) {
@@ -224,6 +261,7 @@ void toggleTask(List<Task> roots, Task t) {
   syncParents(roots);
 }
 
+/// Entfernt eine Aufgabe aus einer Listenebene oder rekursiv aus ihren Unteraufgaben.
 bool removeTask(List<Task> list, Task t) {
   if (list.remove(t)) return true;
   for (final c in list) {
@@ -232,8 +270,10 @@ bool removeTask(List<Task> list, Task t) {
   return false;
 }
 
+/// Prüft, ob eine Aufgabe selbst oder eine ihrer Unteraufgaben erledigt ist.
 bool hasDoneTask(Task task) => task.done || task.children.any(hasDoneTask);
 
+/// Zählt offene Aufgaben einschließlich aller Unterebenen.
 int countOpen(List<Task> ts) =>
     ts.fold(0, (n, t) => n + (t.done ? 0 : 1) + countOpen(t.children));
 

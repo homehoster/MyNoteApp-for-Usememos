@@ -1,6 +1,17 @@
-﻿class NoteTocEntry {
+﻿/// Stellt das Inhaltsverzeichnis einer Notiz und die Auflösung ihrer Anker bereit.
+///
+/// Die Datei liest Überschriften und benannte HTML-Anker aus dem Markdown,
+/// ohne deren Quelltext zu verändern. Damit können Überschriftenmenü und
+/// interne Markdown-Links beim späteren Scrollen auf Textpositionen springen.
+
+class NoteTocEntry {
+  /// Sichtbarer Text der Überschrift bzw. des HTML-Ankers.
   final String title;
+
+  /// Überschriftenebene: 1 für `#`, 2 für `##` usw.
   final int level;
+
+  /// Zeichenposition in der Notiz, auf die gesprungen werden soll.
   final int offset;
 
   const NoteTocEntry({
@@ -11,25 +22,47 @@
 }
 
 class NoteNavigation {
+  /// Reihenfolge der Einträge, die im Inhaltsverzeichnis angezeigt werden.
   final List<NoteTocEntry> entries;
+
+  /// Verknüpft Überschrift-Slugs und HTML-Anker mit ihren Textpositionen.
   final Map<String, int> anchorOffsets;
 
   const NoteNavigation({required this.entries, required this.anchorOffsets});
 }
 
+/// Erkennt Markdown-Überschriften mit maximal drei führenden Leerzeichen.
 final _headingPattern = RegExp(r'^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$');
+
+/// Erkennt öffnende HTML-Ankertags innerhalb einer Textzeile.
 final _anchorTagPattern = RegExp(r'<a\b[^>]*>', caseSensitive: false);
+
+/// Extrahiert ein `id`- oder `name`-Attribut aus einem HTML-Ankertag.
 final _anchorAttributePattern = RegExp(
   r'''(?:^|\s)(?:id|name)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))''',
   caseSensitive: false,
 );
+
+/// Erkennt den Beginn oder das Ende eines Markdown-Codeblocks.
 final _fencePattern = RegExp(r'^ {0,3}(`{3,}|~{3,})');
 
+/// Erstellt aus Markdown eine Inhaltsverzeichnis- und Ankerstruktur.
+///
+/// Überschriften werden mit ihrer Ebene und Zeichenposition erfasst.
+/// HTML-Anker werden mit dem folgenden Inhalt verknüpft und können auch
+/// selbstständig als Eintrag erscheinen. Überschriften und Anker in
+/// Codeblöcken mit Backticks oder Tilden werden ignoriert.
 NoteNavigation buildNoteNavigation(String content) {
   final entries = <NoteTocEntry>[];
   final anchorOffsets = <String, int>{};
+
+  // Merkt sich benannte Anker, denen noch keine Überschrift zugeordnet wurde.
   final unassignedAnchors = <String, int>{};
+
+  // Sammelt Anker direkt vor der nächsten Überschrift als gemeinsame Position.
   final pendingAnchors = <int>[];
+
+  // Verhindert doppelte Slugs, indem erneut vorkommende Namen durchnummeriert werden.
   final slugCounts = <String, int>{};
   var previousHeadingOffset = 0;
   String? fenceCharacter;
@@ -38,6 +71,8 @@ NoteNavigation buildNoteNavigation(String content) {
   final newlines = RegExp(r'\r\n|\r|\n').allMatches(content).toList();
   var newlineIndex = 0;
 
+  // Jede Zeile wird einzeln ausgewertet, damit Codeblöcke und Zeichenpositionen
+  // zuverlässig berücksichtigt werden können.
   while (lineStart < content.length) {
     final newline = newlineIndex < newlines.length
         ? newlines[newlineIndex++]
@@ -47,15 +82,18 @@ NoteNavigation buildNoteNavigation(String content) {
 
     final fence = _fencePattern.firstMatch(line);
     if (fenceCharacter != null) {
+      // Innerhalb eines Codeblocks werden weder Überschriften noch Anker erfasst.
       if (fence != null &&
           fence.group(1)![0] == fenceCharacter &&
           fence.group(1)!.length >= fenceLength) {
         fenceCharacter = null;
       }
     } else if (fence != null) {
+      // Das umgebende Zeichen und die Mindestlänge bestimmen das Blockende.
       fenceCharacter = fence.group(1)![0];
       fenceLength = fence.group(1)!.length;
     } else {
+      // HTML-Anker werden gespeichert und bis zur nächsten Überschrift vorgemerkt.
       for (final tag in _anchorTagPattern.allMatches(line)) {
         final attribute = _anchorAttributePattern.firstMatch(tag.group(0)!);
         final id =
@@ -71,6 +109,7 @@ NoteNavigation buildNoteNavigation(String content) {
       if (heading != null) {
         final title = _plainHeading(heading.group(2)!);
         if (title.isNotEmpty) {
+          // Slug-Namen werden für Markdown-kompatible und eindeutige Links erzeugt.
           final slug = _uniqueSlug(title, slugCounts);
           anchorOffsets.putIfAbsent(slug, () => lineStart);
           entries.add(
@@ -88,6 +127,7 @@ NoteNavigation buildNoteNavigation(String content) {
         previousHeadingOffset = lineStart;
       } else if (lineStart > previousHeadingOffset &&
           removeHtmlAnchorTags(line).trim().isNotEmpty) {
+        // Sichtbarer Inhalt trennt einen vorgemerkten Anker von späteren Überschriften.
         pendingAnchors.clear();
       }
     }
@@ -105,6 +145,11 @@ NoteNavigation buildNoteNavigation(String content) {
   return NoteNavigation(entries: entries, anchorOffsets: anchorOffsets);
 }
 
+/// Entfernt HTML-Ankertags aus Markdown, behält aber ihren sichtbaren Text.
+///
+/// Die Funktion wird für die Darstellung verwendet. Tags wie `<a id="..."></a>`
+/// sollen nicht als sichtbarer Markdown-Inhalt erscheinen, aber umgebender Text
+/// und Inhalte mit geöffnetem `<a name="...">`-Tag müssen erhalten bleiben.
 String removeHtmlAnchorTags(String markdown) {
   var hiddenAnchorDepth = 0;
   return markdown.replaceAllMapped(
@@ -127,6 +172,9 @@ String removeHtmlAnchorTags(String markdown) {
   );
 }
 
+/// Wandelt eine Markdown-Überschrift in einen lesbaren Klartext um.
+///
+/// Bilder, Links, Formatierungszeichen und Inline-HTML werden entfernt.
 String _plainHeading(String heading) => heading
     .replaceAll(RegExp(r'!\[([^\]]*)\]\([^)]+\)'), r'$1')
     .replaceAll(RegExp(r'\[([^\]]+)\]\([^)]+\)'), r'$1')
@@ -135,6 +183,7 @@ String _plainHeading(String heading) => heading
     .replaceAll(RegExp(r'<[^>]*>'), '')
     .trim();
 
+/// Erzeugt einen stabilen, eindeutigen Ankernamen aus einem Überschriftentitel.
 String _uniqueSlug(String title, Map<String, int> slugCounts) {
   final base = title
       .toLowerCase()
