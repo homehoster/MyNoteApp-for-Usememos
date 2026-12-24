@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../daten/modelle/note.dart';
 import '../helfer/markdown_image_blocker.dart';
+import '../helfer/markdown_table.dart';
 import '../helfer/note_toc.dart';
 import '../helfer/task_doc.dart';
 import 'note_fuss.dart';
@@ -52,6 +53,10 @@ class NoteViewBody extends StatelessWidget {
   Widget _segment(TextSeg seg) {
     if (seg.text.trim().isEmpty && !editing) return const SizedBox.shrink();
     if (editing) {
+      final tables = findMarkdownTables(seg.text);
+      if (tables.isNotEmpty) {
+        return _editableTextWithTables(seg, tables);
+      }
       return TextField(
         controller: textControllerFor(seg),
         maxLines: null,
@@ -63,6 +68,57 @@ class NoteViewBody extends StatelessWidget {
       data: removeHtmlAnchorTags(seg.text),
       onTapLink: (t, href, title) => onLinkTap(href),
       imageBuilder: blockMarkdownImages ? blockedMarkdownImage : null,
+    );
+  }
+
+  Widget _editableTextWithTables(
+    TextSeg segment,
+    List<MarkdownTableBlock> tables,
+  ) {
+    final children = <Widget>[];
+    var cursor = 0;
+    for (var index = 0; index < tables.length; index++) {
+      final table = tables[index];
+      if (table.start > cursor) {
+        final start = cursor;
+        final end = table.start;
+        children.add(
+          _InlineMarkdownText(
+            key: ValueKey('text-$index'),
+            value: segment.text.substring(start, end),
+            onChanged: (value) => onTextChanged(
+              segment,
+              segment.text.replaceRange(start, end, value),
+            ),
+          ),
+        );
+      }
+      children.add(
+        MarkdownBody(
+          data: segment.text.substring(table.start, table.end),
+          onTapLink: (text, href, title) => onLinkTap(href),
+          imageBuilder: blockMarkdownImages ? blockedMarkdownImage : null,
+        ),
+      );
+      cursor = table.end;
+    }
+    if (cursor < segment.text.length) {
+      final start = cursor;
+      final end = segment.text.length;
+      children.add(
+        _InlineMarkdownText(
+          key: const ValueKey('text-after-table'),
+          value: segment.text.substring(start, end),
+          onChanged: (value) => onTextChanged(
+            segment,
+            segment.text.replaceRange(start, end, value),
+          ),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
     );
   }
 
@@ -100,4 +156,49 @@ class NoteViewBody extends StatelessWidget {
       ],
     );
   }
+}
+
+class _InlineMarkdownText extends StatefulWidget {
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  const _InlineMarkdownText({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  State<_InlineMarkdownText> createState() => _InlineMarkdownTextState();
+}
+
+class _InlineMarkdownTextState extends State<_InlineMarkdownText> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.value,
+  );
+
+  @override
+  void didUpdateWidget(covariant _InlineMarkdownText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_controller.text != widget.value) {
+      _controller.value = TextEditingValue(
+        text: widget.value,
+        selection: TextSelection.collapsed(offset: widget.value.length),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: _controller,
+    maxLines: null,
+    onChanged: widget.onChanged,
+    decoration: const InputDecoration(border: InputBorder.none),
+  );
 }

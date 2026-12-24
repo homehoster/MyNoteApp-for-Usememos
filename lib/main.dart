@@ -58,7 +58,7 @@ class _NotizAppState extends State<NotizApp> with WidgetsBindingObserver {
         state.onBackground();
       default:
         break;
-    }
+    } 
   }
 
   void _open(Uri? uri) {

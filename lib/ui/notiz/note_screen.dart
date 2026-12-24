@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../daten/modelle/note.dart';
 import '../helfer/note_toc.dart';
 import '../helfer/task_doc.dart';
+import '../helfer/note_table_editor.dart';
 import '../../core/locales.dart';
 import '../../daten/app_state.dart';
 import '../helfer/note_media_actions.dart';
@@ -414,6 +415,15 @@ class _NoteScreenState extends State<NoteScreen> {
         _addListItem(TaskListType.bullet);
       case NoteAddAction.numbered:
         _addListItem(TaskListType.numbered);
+      case NoteAddAction.table:
+        final updated = await showNoteTableEditor(context, c.text);
+        if (updated != null && mounted && updated != c.text) {
+          c.text = updated;
+          segs = parseDoc(updated);
+          _syncViewTextControllers();
+          _schedule();
+          setState(() {});
+        }
       case NoteAddAction.file:
         await media.pickFile(context);
       case NoteAddAction.image:
