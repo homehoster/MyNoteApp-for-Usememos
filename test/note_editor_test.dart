@@ -1,9 +1,119 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:notiz_app/daten/app_state.dart';
+import 'package:notiz_app/daten/modelle/note.dart';
+import 'package:notiz_app/ui/helfer/note_search_highlight.dart';
+import 'package:notiz_app/ui/notiz/note_ansicht.dart';
 import 'package:notiz_app/ui/notiz/note_suported_edit.dart';
 import 'package:notiz_app/ui/helfer/task_doc.dart';
 
 void main() {
+  testWidgets('note tables use the dark theme foreground', (tester) async {
+    final theme = ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: Colors.blue,
+        brightness: Brightness.dark,
+      ),
+      useMaterial3: true,
+    );
+    final segment = TextSeg('| Kopf | Wert |\n| --- | --- |\n| A | B |');
+    final segments = [segment];
+    final edit = TaskEditCtx(segments: () => segments, reuse: (_, _) {});
+    final note = Note(
+      id: 'note',
+      content: segment.text,
+      updated: DateTime(2026),
+    );
+
+    for (final editing in [false, true]) {
+      await tester.pumpWidget(
+        ChangeNotifierProvider(
+          create: (_) => AppState(),
+          child: MaterialApp(
+            theme: theme,
+            home: Scaffold(
+              body: NoteViewBody(
+                note: note,
+                segments: segments,
+                segmentKeys: {},
+                scrollController: ScrollController(),
+                editing: editing,
+                textControllerFor: (textSegment) =>
+                    SearchHighlightTextController(text: textSegment.text),
+                onTextChanged: (_, _) {},
+                onLinkTap: (_) {},
+                edit: edit,
+                onChanged: () {},
+                assistedEditingEnabled: false,
+                blockMarkdownImages: false,
+                onOpenLink: (_) {},
+                onOpenNote: (_) {},
+                searchQuery: '',
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final markdown = tester.widget<MarkdownBody>(find.byType(MarkdownBody));
+      expect(
+        markdown.styleSheet?.tableHead?.color,
+        theme.colorScheme.onSurface,
+      );
+      expect(
+        markdown.styleSheet?.tableBody?.color,
+        theme.colorScheme.onSurface,
+      );
+    }
+  });
+
+  testWidgets('task markdown and editor text use the dark theme foreground', (
+    tester,
+  ) async {
+    final theme = ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: Colors.blue,
+        brightness: Brightness.dark,
+      ),
+      useMaterial3: true,
+    );
+    final segment = TaskSeg([Task('Formatted task')]);
+    final edit = TaskEditCtx(segments: () => [segment], reuse: (_, _) {});
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(
+          body: TaskSegView(
+            seg: segment,
+            edit: edit,
+            onChanged: () {},
+            onOpenLink: (_) {},
+            assistedEditingEnabled: false,
+            textEditable: true,
+            blockMarkdownImages: false,
+            searchQuery: '',
+          ),
+        ),
+      ),
+    );
+
+    final markdownBody = find.byType(MarkdownBody);
+    final richText = tester.widget<RichText>(
+      find.descendant(of: markdownBody, matching: find.byType(RichText)).first,
+    );
+    expect(richText.text.style?.color, theme.colorScheme.onSurface);
+
+    await tester.tap(find.text('Formatted task'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).style?.color,
+      theme.colorScheme.onSurface,
+    );
+  });
+
   testWidgets('task text remains editable without assisted editing', (
     tester,
   ) async {

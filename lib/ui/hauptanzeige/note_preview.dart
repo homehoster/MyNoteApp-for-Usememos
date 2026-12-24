@@ -67,6 +67,11 @@ class NotePreview extends StatelessWidget {
               data: seg.text,
               softLineBreak: true,
               imageBuilder: blockMarkdownImages ? blockedMarkdownImage : null,
+              styleSheet: MarkdownStyleSheet(
+                p: TextStyle(color: theme.colorScheme.onSurface),
+                tableHead: TextStyle(color: theme.colorScheme.onSurface),
+                tableBody: TextStyle(color: theme.colorScheme.onSurface),
+              ),
             )
           else
             TaskPreview(

@@ -54,17 +54,18 @@ class NoteViewBody extends StatelessWidget {
     required this.searchQuery,
   });
 
-  Widget _segment(TextSeg seg) {
+  Widget _segment(BuildContext context, TextSeg seg) {
     if (seg.text.trim().isEmpty && !editing) return const SizedBox.shrink();
     if (editing) {
       final tables = findMarkdownTables(seg.text);
       if (tables.isNotEmpty) {
-        return _editableTextWithTables(seg, tables);
+        return _editableTextWithTables(context, seg, tables);
       }
       return TextField(
         controller: textControllerFor(seg),
         maxLines: null,
         onChanged: (value) => onTextChanged(seg, value),
+        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
         decoration: const InputDecoration(border: InputBorder.none),
       );
     }
@@ -78,10 +79,16 @@ class NoteViewBody extends StatelessWidget {
       imageBuilder: blockMarkdownImages ? blockedMarkdownImage : null,
       inlineSyntaxes: marked.inlineSyntaxes,
       builders: marked.builders,
+      styleSheet: MarkdownStyleSheet(
+        p: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        tableHead: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        tableBody: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+      ),
     );
   }
 
   Widget _editableTextWithTables(
+    BuildContext context,
     TextSeg segment,
     List<MarkdownTableBlock> tables,
   ) {
@@ -105,7 +112,7 @@ class NoteViewBody extends StatelessWidget {
         );
       }
       children.add(
-        _markdownTable(segment.text.substring(table.start, table.end)),
+        _markdownTable(context, segment.text.substring(table.start, table.end)),
       );
       cursor = table.end;
     }
@@ -130,7 +137,7 @@ class NoteViewBody extends StatelessWidget {
     );
   }
 
-  Widget _markdownTable(String data) {
+  Widget _markdownTable(BuildContext context, String data) {
     final marked = SearchMarkedMarkdown(data, searchQuery);
     return MarkdownBody(
       data: marked.data,
@@ -138,6 +145,11 @@ class NoteViewBody extends StatelessWidget {
       imageBuilder: blockMarkdownImages ? blockedMarkdownImage : null,
       inlineSyntaxes: marked.inlineSyntaxes,
       builders: marked.builders,
+      styleSheet: MarkdownStyleSheet(
+        p: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        tableHead: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        tableBody: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+      ),
     );
   }
 
@@ -155,7 +167,7 @@ class NoteViewBody extends StatelessWidget {
                   KeyedSubtree(
                     key: segmentKeys.putIfAbsent(seg, GlobalKey.new),
                     child: seg is TextSeg
-                        ? _segment(seg)
+                        ? _segment(context, seg)
                         : TaskSegView(
                             key: ObjectKey(seg),
                             seg: seg as TaskSeg,
@@ -224,6 +236,7 @@ class _InlineMarkdownTextState extends State<_InlineMarkdownText> {
     controller: _controller,
     maxLines: null,
     onChanged: widget.onChanged,
+    style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
     decoration: const InputDecoration(border: InputBorder.none),
   );
 }

@@ -170,6 +170,7 @@ class _TaskSegViewState extends State<TaskSegView> {
       removeHtmlAnchorTags(task.text),
       widget.searchQuery,
     );
+    final theme = Theme.of(context);
     return MarkdownBody(
       data: marked.data,
       onTapLink: (text, href, title) => widget.onOpenLink(href),
@@ -179,7 +180,13 @@ class _TaskSegViewState extends State<TaskSegView> {
       styleSheet: MarkdownStyleSheet(
         p: TextStyle(
           decoration: task.done ? TextDecoration.lineThrough : null,
-          color: task.done ? Theme.of(context).disabledColor : null,
+          color: task.done ? theme.disabledColor : theme.colorScheme.onSurface,
+        ),
+        tableHead: TextStyle(
+          color: task.done ? theme.disabledColor : theme.colorScheme.onSurface,
+        ),
+        tableBody: TextStyle(
+          color: task.done ? theme.disabledColor : theme.colorScheme.onSurface,
         ),
       ),
     );
@@ -425,6 +432,9 @@ class _TaskRowState extends State<_TaskRow> {
                         hintText: tr('new_entry'),
                         contentPadding: EdgeInsets.symmetric(vertical: 10),
                       ),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
                       onChanged: (value) {
                         t.text = value;
                         host._typed();
@@ -532,6 +542,11 @@ class _TaskRowState extends State<_TaskRow> {
           : null,
       inlineSyntaxes: marked.inlineSyntaxes,
       builders: marked.builders,
+      styleSheet: MarkdownStyleSheet(
+        p: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        tableHead: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        tableBody: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+      ),
     );
   }
 }
