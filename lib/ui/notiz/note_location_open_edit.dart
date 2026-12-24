@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:notiz_app/core/log.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -76,51 +76,16 @@ class NoteLocationTile extends StatelessWidget {
 
 /// Öffnet einen Dialog zur Bearbeitung der Standortbezeichnung.
 Future<void> _editLocationName(
-      Note note,
-      BuildContext context,
-      double latitude, 
-      double longitude,
-      String placeholder
-      ) async {
-  final controller = TextEditingController(
-    text: placeholder.isEmpty ? '' : placeholder,
-  );
-
+  Note note,
+  BuildContext context,
+  double latitude,
+  double longitude,
+  String placeholder,
+) async {
   final name = await showDialog<String>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(tr('location_name_edit_title')),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        maxLength: 80,
-        decoration: InputDecoration(
-          labelText: tr('location_name_edit_label'),
-          hintText: tr('location_name_edit_hint'),
-        ),
-        textCapitalization: TextCapitalization.sentences,
-      ),
-      actions: [
-        TextButton(
-          onPressed: () {
-            Navigator.pop(dialogContext);
-          }, 
-          child: Text(tr('cancel')),
-        ),
-        FilledButton(
-          onPressed: () {
-            Navigator.pop(
-              dialogContext,
-              controller.text.trim(),
-            );
-          },
-          child: Text(tr('save')),
-        ),
-      ],
-    ),
+    builder: (_) => _LocationNameDialog(placeholder: placeholder),
   );
-
-  controller.dispose();
 
   if (name == null || !context.mounted) return;
 
@@ -137,11 +102,60 @@ Future<void> _editLocationName(
     );
   } catch (e) {
     if (context.mounted) {
-      showMessage(
-        context,
-        tr('location_read_failed', {'e': '$e'}),
-      );
+      showMessage(context, tr('location_read_failed', {'e': '$e'}));
     }
+  }
+}
+
+class _LocationNameDialog extends StatefulWidget {
+  final String placeholder;
+
+  const _LocationNameDialog({required this.placeholder});
+
+  @override
+  State<_LocationNameDialog> createState() => _LocationNameDialogState();
+}
+
+class _LocationNameDialogState extends State<_LocationNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.placeholder);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(tr('location_name_edit_title')),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        maxLength: 80,
+        decoration: InputDecoration(
+          labelText: tr('location_name_edit_label'),
+          hintText: tr('location_name_edit_hint'),
+        ),
+        textCapitalization: TextCapitalization.sentences,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(tr('cancel')),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          child: Text(tr('save')),
+        ),
+      ],
+    );
   }
 }
 
