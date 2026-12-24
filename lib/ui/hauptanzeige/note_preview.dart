@@ -10,6 +10,7 @@ import '../helfer/task_doc.dart';
 import '../../core/locales.dart';
 import '../../daten/app_state.dart';
 import '../helfer/markdown_image_blocker.dart';
+import '../helfer/markdown_styles.dart';
 
 final _headingRe = RegExp(r'^\s*#{1,6}\s+(.*)$');
 final _doneLineRe = RegExp(r'^\s*[-*] \[[xX]\]');
@@ -67,11 +68,7 @@ class NotePreview extends StatelessWidget {
               data: seg.text,
               softLineBreak: true,
               imageBuilder: blockMarkdownImages ? blockedMarkdownImage : null,
-              styleSheet: MarkdownStyleSheet(
-                p: TextStyle(color: theme.colorScheme.onSurface),
-                tableHead: TextStyle(color: theme.colorScheme.onSurface),
-                tableBody: TextStyle(color: theme.colorScheme.onSurface),
-              ),
+              styleSheet: buildNoteMarkdownStyleSheet(context),
             )
           else
             TaskPreview(

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../daten/modelle/note.dart';
 import '../helfer/markdown_image_blocker.dart';
+import '../helfer/markdown_styles.dart';
 import '../helfer/markdown_table.dart';
 import '../helfer/note_toc.dart';
 import '../helfer/note_search_highlight.dart';
@@ -79,11 +80,7 @@ class NoteViewBody extends StatelessWidget {
       imageBuilder: blockMarkdownImages ? blockedMarkdownImage : null,
       inlineSyntaxes: marked.inlineSyntaxes,
       builders: marked.builders,
-      styleSheet: MarkdownStyleSheet(
-        p: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        tableHead: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        tableBody: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-      ),
+      styleSheet: buildNoteMarkdownStyleSheet(context),
     );
   }
 
@@ -145,11 +142,7 @@ class NoteViewBody extends StatelessWidget {
       imageBuilder: blockMarkdownImages ? blockedMarkdownImage : null,
       inlineSyntaxes: marked.inlineSyntaxes,
       builders: marked.builders,
-      styleSheet: MarkdownStyleSheet(
-        p: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        tableHead: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        tableBody: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-      ),
+      styleSheet: buildNoteMarkdownStyleSheet(context),
     );
   }
 

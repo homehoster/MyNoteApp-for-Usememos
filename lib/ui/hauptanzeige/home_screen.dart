@@ -39,15 +39,8 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  /// Bei einer Suche wechselt die Ansicht zu „Alle Notizen“, damit alle
-  /// aktiven Notizen durchsucht werden.
+  /// Die Suche wird erst in der aktuell angezeigten Auswahl angewendet.
   void _searchChanged(String query) {
-    if (query.trim().isNotEmpty &&
-        context.read<AppState>().navigation.kind != NavigationKind.all) {
-      context.read<AppState>().select(
-        const NavigationTarget(NavigationKind.all),
-      );
-    }
     setState(() {});
   }
 
@@ -79,7 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final query = _searchController.text.trim();
     final notes = query.isEmpty
         ? s.selectedNotes
-        : filterNotesByQuery(s.visible, query);
+        : filterNotesByQuery(s.selectedNotes, query);
     return Scaffold(
       appBar: AppBar(
         title: Text(s.screenTitle),

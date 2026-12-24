@@ -5,6 +5,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import '../helfer/task_doc.dart';
 import '../helfer/note_toc.dart';
 import '../helfer/markdown_image_blocker.dart';
+import '../helfer/markdown_styles.dart';
 import '../helfer/note_search_highlight.dart';
 import '../../core/locales.dart';
 
@@ -177,15 +178,16 @@ class _TaskSegViewState extends State<TaskSegView> {
       imageBuilder: widget.blockMarkdownImages ? blockedMarkdownImage : null,
       inlineSyntaxes: marked.inlineSyntaxes,
       builders: marked.builders,
-      styleSheet: MarkdownStyleSheet(
-        p: TextStyle(
+      styleSheet: buildNoteMarkdownStyleSheet(
+        context,
+        paragraphStyle: TextStyle(
           decoration: task.done ? TextDecoration.lineThrough : null,
           color: task.done ? theme.disabledColor : theme.colorScheme.onSurface,
         ),
-        tableHead: TextStyle(
+        tableHeadStyle: TextStyle(
           color: task.done ? theme.disabledColor : theme.colorScheme.onSurface,
         ),
-        tableBody: TextStyle(
+        tableBodyStyle: TextStyle(
           color: task.done ? theme.disabledColor : theme.colorScheme.onSurface,
         ),
       ),
@@ -542,11 +544,7 @@ class _TaskRowState extends State<_TaskRow> {
           : null,
       inlineSyntaxes: marked.inlineSyntaxes,
       builders: marked.builders,
-      styleSheet: MarkdownStyleSheet(
-        p: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        tableHead: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-        tableBody: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-      ),
+      styleSheet: buildNoteMarkdownStyleSheet(context),
     );
   }
 }
