@@ -21,6 +21,7 @@ void main() {
             assistedEditingEnabled: false,
             textEditable: true,
             blockMarkdownImages: false,
+            searchQuery: '',
           ),
         ),
       ),

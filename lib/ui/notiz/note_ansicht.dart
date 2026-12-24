@@ -1,10 +1,11 @@
-﻿import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../daten/modelle/note.dart';
 import '../helfer/markdown_image_blocker.dart';
 import '../helfer/markdown_table.dart';
 import '../helfer/note_toc.dart';
+import '../helfer/note_search_highlight.dart';
 import '../helfer/task_doc.dart';
 import 'note_fuss.dart';
 import 'note_suported_edit.dart';
@@ -20,7 +21,8 @@ class NoteViewBody extends StatelessWidget {
   final Map<Segment, GlobalKey> segmentKeys;
   final ScrollController scrollController;
   final bool editing;
-  final TextEditingController Function(TextSeg segment) textControllerFor;
+  final SearchHighlightTextController Function(TextSeg segment)
+  textControllerFor;
   final void Function(TextSeg segment, String value) onTextChanged;
 
   /// Antippen eines Links im Markdown (Notizsprung oder externer Link).
@@ -31,6 +33,7 @@ class NoteViewBody extends StatelessWidget {
   final bool blockMarkdownImages;
   final ValueChanged<String?> onOpenLink;
   final ValueChanged<Note> onOpenNote;
+  final String searchQuery;
 
   const NoteViewBody({
     super.key,
@@ -48,6 +51,7 @@ class NoteViewBody extends StatelessWidget {
     required this.blockMarkdownImages,
     required this.onOpenLink,
     required this.onOpenNote,
+    required this.searchQuery,
   });
 
   Widget _segment(TextSeg seg) {
@@ -64,10 +68,16 @@ class NoteViewBody extends StatelessWidget {
         decoration: const InputDecoration(border: InputBorder.none),
       );
     }
+    final marked = SearchMarkedMarkdown(
+      removeHtmlAnchorTags(seg.text),
+      searchQuery,
+    );
     return MarkdownBody(
-      data: removeHtmlAnchorTags(seg.text),
+      data: marked.data,
       onTapLink: (t, href, title) => onLinkTap(href),
       imageBuilder: blockMarkdownImages ? blockedMarkdownImage : null,
+      inlineSyntaxes: marked.inlineSyntaxes,
+      builders: marked.builders,
     );
   }
 
@@ -86,6 +96,7 @@ class NoteViewBody extends StatelessWidget {
           _InlineMarkdownText(
             key: ValueKey('text-$index'),
             value: segment.text.substring(start, end),
+            searchQuery: searchQuery,
             onChanged: (value) => onTextChanged(
               segment,
               segment.text.replaceRange(start, end, value),
@@ -94,11 +105,7 @@ class NoteViewBody extends StatelessWidget {
         );
       }
       children.add(
-        MarkdownBody(
-          data: segment.text.substring(table.start, table.end),
-          onTapLink: (text, href, title) => onLinkTap(href),
-          imageBuilder: blockMarkdownImages ? blockedMarkdownImage : null,
-        ),
+        _markdownTable(segment.text.substring(table.start, table.end)),
       );
       cursor = table.end;
     }
@@ -109,6 +116,7 @@ class NoteViewBody extends StatelessWidget {
         _InlineMarkdownText(
           key: const ValueKey('text-after-table'),
           value: segment.text.substring(start, end),
+          searchQuery: searchQuery,
           onChanged: (value) => onTextChanged(
             segment,
             segment.text.replaceRange(start, end, value),
@@ -119,6 +127,17 @@ class NoteViewBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: children,
+    );
+  }
+
+  Widget _markdownTable(String data) {
+    final marked = SearchMarkedMarkdown(data, searchQuery);
+    return MarkdownBody(
+      data: marked.data,
+      onTapLink: (text, href, title) => onLinkTap(href),
+      imageBuilder: blockMarkdownImages ? blockedMarkdownImage : null,
+      inlineSyntaxes: marked.inlineSyntaxes,
+      builders: marked.builders,
     );
   }
 
@@ -146,6 +165,7 @@ class NoteViewBody extends StatelessWidget {
                             assistedEditingEnabled: assistedEditingEnabled,
                             textEditable: editing || assistedEditingEnabled,
                             blockMarkdownImages: blockMarkdownImages,
+                            searchQuery: searchQuery,
                           ),
                   ),
               ],
@@ -160,11 +180,13 @@ class NoteViewBody extends StatelessWidget {
 
 class _InlineMarkdownText extends StatefulWidget {
   final String value;
+  final String searchQuery;
   final ValueChanged<String> onChanged;
 
   const _InlineMarkdownText({
     super.key,
     required this.value,
+    required this.searchQuery,
     required this.onChanged,
   });
 
@@ -173,13 +195,16 @@ class _InlineMarkdownText extends StatefulWidget {
 }
 
 class _InlineMarkdownTextState extends State<_InlineMarkdownText> {
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.value,
-  );
+  late final SearchHighlightTextController _controller =
+      SearchHighlightTextController(
+        text: widget.value,
+        searchQuery: widget.searchQuery,
+      );
 
   @override
   void didUpdateWidget(covariant _InlineMarkdownText oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _controller.searchQuery = widget.searchQuery;
     if (_controller.text != widget.value) {
       _controller.value = TextEditingValue(
         text: widget.value,

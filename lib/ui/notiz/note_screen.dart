@@ -20,6 +20,7 @@ import 'note_modus_umschalter.dart';
 import 'note_ansicht.dart';
 import 'note_markdown.dart';
 import '../helfer/note_search_bar.dart';
+import '../helfer/note_search_highlight.dart';
 import 'note_suported_edit.dart';
 import 'note_location_add.dart';
 
@@ -52,14 +53,14 @@ class NoteScreen extends StatefulWidget {
 
 class _NoteScreenState extends State<NoteScreen> {
   /// Rohtext der Notiz – die einzige Quelle der Wahrheit für den Inhalt.
-  late final TextEditingController c;
+  late final SearchHighlightTextController c;
   final TextEditingController _searchController = TextEditingController();
   late final AppState s;
   late final TaskEditCtx edit;
   final UndoHistoryController _undo = UndoHistoryController();
 
   /// Eigene Textfelder für Textabschnitte im Editor-Modus (Modus 1).
-  final Map<TextSeg, TextEditingController> _viewTextControllers = {};
+  final Map<TextSeg, SearchHighlightTextController> _viewTextControllers = {};
   final Map<Segment, GlobalKey> _segmentKeys = {};
   final ScrollController _viewScrollController = ScrollController();
   final ScrollController _editorScrollController = ScrollController();
@@ -77,7 +78,7 @@ class _NoteScreenState extends State<NoteScreen> {
   void initState() {
     super.initState();
     s = context.read<AppState>();
-    c = TextEditingController(text: widget.note.content);
+    c = SearchHighlightTextController(text: widget.note.content);
     segs = parseDoc(c.text);
     edit = TaskEditCtx(segments: () => segs, reuse: _reuse);
     // Neue, leere Notizen öffnen direkt im Markdown-Editor.
@@ -192,12 +193,21 @@ class _NoteScreenState extends State<NoteScreen> {
 
   void _setMode(int m) {
     if (m == mode) return;
+    final offset = _currentDocumentOffset();
     if (m != 2) {
       if (mode == 2) segs = parseDoc(c.text); // aus dem Rohtext neu einlesen
       edit.fresh = null;
       _syncViewTextControllers();
     }
     setState(() => mode = m);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (mode == 2) {
+        _scrollEditorTo(offset);
+      } else {
+        _scrollViewTo(offset);
+      }
+    });
   }
 
   /// Gleicht die Textfelder des Editor-Modus mit den aktuellen Segmenten ab.
@@ -211,8 +221,9 @@ class _NoteScreenState extends State<NoteScreen> {
     for (final segment in textSegments) {
       final controller = _viewTextControllers[segment];
       if (controller == null) {
-        _viewTextControllers[segment] = TextEditingController(
+        _viewTextControllers[segment] = SearchHighlightTextController(
           text: segment.text,
+          searchQuery: _searchController.text,
         );
       } else if (controller.text != segment.text) {
         controller.value = TextEditingValue(
@@ -229,8 +240,16 @@ class _NoteScreenState extends State<NoteScreen> {
       findSearchMatches(c.text, _searchController.text);
 
   void _searchChanged(String value) {
+    _setSearchQuery(value);
     setState(() => _currentMatch = -1);
     if (value.trim().isNotEmpty) _navigateSearch(1);
+  }
+
+  void _setSearchQuery(String value) {
+    c.searchQuery = value;
+    for (final controller in _viewTextControllers.values) {
+      controller.searchQuery = value;
+    }
   }
 
   void _clearSearchText() {
@@ -241,6 +260,7 @@ class _NoteScreenState extends State<NoteScreen> {
   void _toggleSearch() {
     if (_searchOpen) {
       _searchController.clear();
+      _setSearchQuery('');
       setState(() {
         _searchOpen = false;
         _currentMatch = -1;
@@ -302,6 +322,70 @@ class _NoteScreenState extends State<NoteScreen> {
     );
   }
 
+  int _currentDocumentOffset() {
+    if (mode == 2) return _editorDocumentOffset();
+    if (!_viewScrollController.hasClients || segs.isEmpty) return 0;
+
+    final position = _viewScrollController.position;
+    final targetY = position.pixels + position.viewportDimension * 0.3;
+    var sourceOffset = 0;
+    Segment? nearestSegment;
+    var nearestStart = 0;
+    var nearestLength = 0;
+    var nearestDistance = double.infinity;
+    var nearestFraction = 0.0;
+
+    for (final segment in segs) {
+      final length = serializeDoc([segment]).length;
+      final box = _segmentKeys[segment]?.currentContext?.findRenderObject();
+      if (box is RenderBox && box.attached) {
+        final start = RenderAbstractViewport.of(box)
+            .getOffsetToReveal(box, 0.0)
+            .offset;
+        final end = start + box.size.height;
+        final distance = targetY < start
+            ? start - targetY
+            : targetY > end
+            ? targetY - end
+            : 0.0;
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestSegment = segment;
+          nearestStart = sourceOffset;
+          nearestLength = length;
+          nearestFraction = box.size.height == 0
+              ? 0
+              : ((targetY - start) / box.size.height).clamp(0.0, 1.0);
+        }
+      }
+      sourceOffset += length + 1;
+    }
+
+    if (nearestSegment == null) return 0;
+    return (nearestStart + nearestLength * nearestFraction)
+        .round()
+        .clamp(0, c.text.length)
+        .toInt();
+  }
+
+  int _editorDocumentOffset() {
+    if (!_editorScrollController.hasClients || c.text.isEmpty) return 0;
+    final painter = TextPainter(
+      text: TextSpan(
+        text: c.text,
+        style: const TextStyle(fontFamily: 'monospace', fontSize: 14),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: MediaQuery.sizeOf(context).width - 24);
+    final position = _editorScrollController.position;
+    final textPosition = painter.getPositionForOffset(
+      Offset(0, position.pixels + position.viewportDimension * 0.3),
+    );
+    painter.dispose();
+    return textPosition.offset.clamp(0, c.text.length).toInt();
+  }
+
   /// Ansicht/Editor: Segment des Treffers finden und anteilig darin scrollen.
   void _scrollViewTo(int charOffset, {bool retry = true}) {
     if (!_viewScrollController.hasClients) return;
@@ -360,8 +444,14 @@ class _NoteScreenState extends State<NoteScreen> {
 
   // --- Textabschnitte und Listen in der Ansicht --------------------------------
 
-  TextEditingController _viewController(TextSeg segment) => _viewTextControllers
-      .putIfAbsent(segment, () => TextEditingController(text: segment.text));
+  SearchHighlightTextController _viewController(TextSeg segment) =>
+      _viewTextControllers.putIfAbsent(
+        segment,
+        () => SearchHighlightTextController(
+          text: segment.text,
+          searchQuery: _searchController.text,
+        ),
+      );
 
   void _viewTextChanged(TextSeg segment, String value) {
     segment.text = value;
@@ -464,6 +554,7 @@ class _NoteScreenState extends State<NoteScreen> {
         blockMarkdownImages: blockMarkdownImages,
         onOpenLink: _openLink,
         onOpenNote: _openNote,
+        searchQuery: _searchController.text,
       );
     }
     return NoteMarkdownBody(

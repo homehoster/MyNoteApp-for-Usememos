@@ -5,6 +5,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import '../helfer/task_doc.dart';
 import '../helfer/note_toc.dart';
 import '../helfer/markdown_image_blocker.dart';
+import '../helfer/note_search_highlight.dart';
 import '../../core/locales.dart';
 
 // Interaktive Listen (Aufgaben, Aufzählung, Nummerierung) in der Notizansicht.
@@ -63,6 +64,7 @@ class TaskSegView extends StatefulWidget {
   final bool assistedEditingEnabled;
   final bool textEditable;
   final bool blockMarkdownImages;
+  final String searchQuery;
   const TaskSegView({
     super.key,
     required this.seg,
@@ -72,6 +74,7 @@ class TaskSegView extends StatefulWidget {
     required this.assistedEditingEnabled,
     required this.textEditable,
     required this.blockMarkdownImages,
+    required this.searchQuery,
   });
 
   @override
@@ -157,22 +160,30 @@ class _TaskSegViewState extends State<TaskSegView> {
               : false,
           onChanged: (_) => _toggle(t),
         ),
-        title: MarkdownBody(
-          data: removeHtmlAnchorTags(t.text),
-          onTapLink: (text, href, title) => widget.onOpenLink(href),
-          imageBuilder: widget.blockMarkdownImages
-              ? blockedMarkdownImage
-              : null,
-          styleSheet: MarkdownStyleSheet(
-            p: TextStyle(
-              decoration: t.done ? TextDecoration.lineThrough : null,
-              color: t.done ? Theme.of(context).disabledColor : null,
-            ),
-          ),
-        ),
+        title: _doneMarkdown(t),
       ),
     for (final c in t.children) ..._doneRows(c, depth + 1),
   ];
+
+  Widget _doneMarkdown(Task task) {
+    final marked = SearchMarkedMarkdown(
+      removeHtmlAnchorTags(task.text),
+      widget.searchQuery,
+    );
+    return MarkdownBody(
+      data: marked.data,
+      onTapLink: (text, href, title) => widget.onOpenLink(href),
+      imageBuilder: widget.blockMarkdownImages ? blockedMarkdownImage : null,
+      inlineSyntaxes: marked.inlineSyntaxes,
+      builders: marked.builders,
+      styleSheet: MarkdownStyleSheet(
+        p: TextStyle(
+          decoration: task.done ? TextDecoration.lineThrough : null,
+          color: task.done ? Theme.of(context).disabledColor : null,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -292,8 +303,9 @@ class _TaskRow extends StatefulWidget {
 }
 
 class _TaskRowState extends State<_TaskRow> {
-  late final TextEditingController _c = TextEditingController(
+  late final SearchHighlightTextController _c = SearchHighlightTextController(
     text: widget.task.text,
+    searchQuery: widget.host.widget.searchQuery,
   );
   final FocusNode _f = FocusNode();
 
@@ -318,6 +330,7 @@ class _TaskRowState extends State<_TaskRow> {
   @override
   void didUpdateWidget(covariant _TaskRow oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _c.searchQuery = widget.host.widget.searchQuery;
     // Textbearbeitung wurde ausgeschaltet, während getippt wurde.
     if (!widget.host.widget.textEditable && _editing) {
       _editing = false;
@@ -429,17 +442,7 @@ class _TaskRowState extends State<_TaskRow> {
                               });
                             })
                           : null,
-                      child: MarkdownBody(
-                        // Leerer Text würde die Zeile auf Höhe 0 schrumpfen.
-                        data: removeHtmlAnchorTags(
-                          t.text.isEmpty ? ' ' : t.text,
-                        ),
-                        onTapLink: (text, href, title) =>
-                            host.widget.onOpenLink(href),
-                        imageBuilder: host.widget.blockMarkdownImages
-                            ? blockedMarkdownImage
-                            : null,
-                      ),
+                      child: _taskMarkdown(t, host),
                     ),
             ),
             if (canEdit) ...[
@@ -513,6 +516,22 @@ class _TaskRowState extends State<_TaskRow> {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _taskMarkdown(Task task, _TaskSegViewState host) {
+    final marked = SearchMarkedMarkdown(
+      removeHtmlAnchorTags(task.text.isEmpty ? ' ' : task.text),
+      host.widget.searchQuery,
+    );
+    return MarkdownBody(
+      data: marked.data,
+      onTapLink: (text, href, title) => host.widget.onOpenLink(href),
+      imageBuilder: host.widget.blockMarkdownImages
+          ? blockedMarkdownImage
+          : null,
+      inlineSyntaxes: marked.inlineSyntaxes,
+      builders: marked.builders,
     );
   }
 }

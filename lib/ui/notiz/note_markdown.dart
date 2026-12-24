@@ -51,7 +51,11 @@ class NoteMarkdownBody extends StatelessWidget {
               expands: true,
               textAlignVertical: TextAlignVertical.top,
               onChanged: (_) => onChanged(),
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 14),
+              style: TextStyle(
+                fontFamily: 'monospace',
+                fontSize: 14,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
               decoration: InputDecoration(
                 border: InputBorder.none,
                 hintText: tr('write_note'),
