@@ -1,5 +1,5 @@
-﻿import 'package:flutter_test/flutter_test.dart';
-import 'package:notiz_app/ui/helfer/note_toc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:notiz_app/ui/notiz/navigation/note_drawer.dart';
 
 void main() {
   test('builds a table of contents and resolves HTML anchor ids', () {

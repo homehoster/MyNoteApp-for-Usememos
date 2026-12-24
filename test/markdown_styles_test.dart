@@ -1,8 +1,8 @@
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:notiz_app/ui/helfer/markdown_styles.dart';
-import 'package:notiz_app/ui/helfer/theme.dart';
+import 'package:notiz_app/ui/gemeinsam/markdown/markdown_styles.dart';
+import 'package:notiz_app/ui/gemeinsam/theme/theme.dart';
 
 void main() {
   testWidgets('Markdown headings use the dark theme foreground', (

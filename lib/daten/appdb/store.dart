@@ -1,4 +1,4 @@
-﻿// Einstiegspunkt für die lokale Speicherung.
+// Einstiegspunkt für die lokale Speicherung.
 //
 // Die eigentliche Implementierung liegt im Unterordner `store/`. Diese Datei
 // exportiert nur die öffentlichen Typen, damit bestehende Imports

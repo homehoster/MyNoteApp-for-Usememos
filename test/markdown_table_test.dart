@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:notiz_app/ui/helfer/markdown_table.dart';
-import 'package:notiz_app/ui/helfer/note_table_editor.dart';
+import 'package:notiz_app/ui/gemeinsam/markdown/markdown_table.dart';
+import 'package:notiz_app/ui/notiz/editor/note_table_editor.dart';
 
 void main() {
   test('finds a table without changing surrounding Markdown', () {

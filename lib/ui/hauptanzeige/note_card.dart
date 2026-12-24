@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../dialoge/space_dialogs.dart';
-import '../../daten/modelle/note.dart';
-import '../../core/locales.dart';
-import '../../daten/app_state.dart';
-import '../helfer/menu_helpers.dart';
+import 'package:notiz_app/ui/gemeinsam/dialoge/space_dialogs.dart';
+import 'package:notiz_app/daten/notizen/note.dart';
+import 'package:notiz_app/core/locales.dart';
+import 'package:notiz_app/daten/zustand/app_state.dart';
+import 'package:notiz_app/ui/gemeinsam/widgets/note_visibility.dart';
+
 import 'note_preview.dart';
 
 /// Teilt den Memos-Link einer Notiz über das System-Teilen-Menü.

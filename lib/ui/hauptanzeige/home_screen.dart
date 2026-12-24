@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../daten/modelle/note.dart';
-import '../../core/locales.dart';
-import '../../daten/app_state.dart';
+import 'package:notiz_app/daten/notizen/note.dart';
+import 'package:notiz_app/core/locales.dart';
+import 'package:notiz_app/daten/zustand/app_state.dart';
+
 import 'home_drawer.dart';
 import 'note_card.dart';
-import '../notiz/note_screen.dart';
+
+import 'package:notiz_app/ui/notiz/note_screen.dart';
+
 import '../einstellungen/settings_screen.dart';
 
 /// Öffnet eine Notiz im Notizbildschirm.

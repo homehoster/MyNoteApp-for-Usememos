@@ -6,10 +6,12 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
-import '../modelle/note.dart';
-import '../modelle/saved_view.dart';
-import '../modelle/space.dart';
-import '../../core/locales.dart';
+import 'package:notiz_app/daten/notizen/note.dart';
+import 'package:notiz_app/daten/ansichten/saved_view.dart';
+import 'package:notiz_app/daten/ansichten/space.dart';
+
+import 'package:notiz_app/core/locales.dart';
+
 import 'local_data.dart';
 import 'schema.dart';
 

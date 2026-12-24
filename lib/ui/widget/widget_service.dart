@@ -1,12 +1,13 @@
-﻿import 'dart:io';
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:home_widget/home_widget.dart';
 
-import '../../daten/modelle/note.dart';
-import '../../core/locales.dart';
-import '../../core/log.dart';
+import 'package:notiz_app/daten/notizen/note.dart';
+import 'package:notiz_app/core/locales.dart';
+
+import 'package:notiz_app/core/log.dart';
 
 /// Hält das Android-Homescreen-Widget aktuell.
 ///

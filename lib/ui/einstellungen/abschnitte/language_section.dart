@@ -1,9 +1,9 @@
-﻿// Generiert von apply_fix_v2.dart – nicht von Hand bearbeiten.
+// Generiert von apply_fix_v2.dart – nicht von Hand bearbeiten.
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/locales.dart';
-import '../../../daten/app_state.dart';
+import 'package:notiz_app/core/locales.dart';
+import 'package:notiz_app/daten/zustand/app_state.dart';
 
 class LanguageSection extends StatelessWidget {
   const LanguageSection({super.key});

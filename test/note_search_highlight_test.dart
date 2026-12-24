@@ -1,7 +1,7 @@
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:notiz_app/ui/helfer/note_search_highlight.dart';
+import 'package:notiz_app/ui/gemeinsam/suche/note_search_bar.dart';
 
 void main() {
   testWidgets('renders case-insensitive note search hits with a background', (

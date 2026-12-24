@@ -5,14 +5,12 @@ import 'package:provider/provider.dart';
 
 import 'ui/hauptanzeige/home_screen.dart';
 import 'ui/notiz/note_screen.dart';
-import 'daten/app_state.dart';
-import 'ui/helfer/theme.dart';
+import 'package:notiz_app/daten/zustand/app_state.dart';
+import 'ui/gemeinsam/theme/theme.dart';
 import 'core/locales.dart';
 
 final navKey = GlobalKey<NavigatorState>();
-const _widgetChannel = MethodChannel(
-  'com.github.homehoster.mynoteapp/widget',
-);
+const _widgetChannel = MethodChannel('com.github.homehoster.mynoteapp/widget');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -58,7 +56,7 @@ class _NotizAppState extends State<NotizApp> with WidgetsBindingObserver {
         state.onBackground();
       default:
         break;
-    } 
+    }
   }
 
   void _open(Uri? uri) {

@@ -5,11 +5,13 @@ import 'dart:math' as math;
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 
-import '../../daten/modelle/note.dart';
-import '../../daten/modelle/space.dart';
-import '../api_contract.dart';
-import '../../core/log.dart';
-import '../../core/locales.dart';
+import 'package:notiz_app/daten/notizen/note.dart';
+import 'package:notiz_app/daten/ansichten/space.dart';
+
+import 'package:notiz_app/api/api_contract.dart';
+import 'package:notiz_app/core/log.dart';
+
+import 'package:notiz_app/core/locales.dart';
 
 part 'api_v1_endpoints.dart';
 

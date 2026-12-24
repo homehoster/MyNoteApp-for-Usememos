@@ -1,9 +1,10 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../daten/app_state.dart';
+import 'package:notiz_app/daten/zustand/app_state.dart';
 
-import '../../../core/locales.dart';
+import 'package:notiz_app/core/locales.dart';
+
 import 'abschnitt_kopf.dart';
 
 /// Darstellung: System, Hell, Dunkel oder Papier.

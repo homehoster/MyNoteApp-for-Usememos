@@ -1,12 +1,14 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../dialoge/space_dialogs.dart';
-import '../dialoge/view_dialogs.dart';
-import '../einstellungen/settings_screen.dart';
-import '../../core/locales.dart';
-import '../../daten/app_state.dart';
-import '../helfer/app_version_text.dart';
-import '../helfer/menu_helpers.dart';
+import 'package:notiz_app/ui/gemeinsam/dialoge/space_dialogs.dart';
+import 'package:notiz_app/ui/gemeinsam/dialoge/view_dialogs.dart';
+
+import 'package:notiz_app/ui/einstellungen/settings_screen.dart';
+
+import 'package:notiz_app/core/locales.dart';
+import 'package:notiz_app/daten/zustand/app_state.dart';
+import 'package:notiz_app/ui/gemeinsam/widgets/app_version_text.dart';
+import 'package:notiz_app/ui/gemeinsam/widgets/note_visibility.dart';
 
 /// Ein Abschnitt des Seitenmenüs (Bereiche, Ansichten oder Tags).
 class _DrawerSection {

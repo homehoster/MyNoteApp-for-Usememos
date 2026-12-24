@@ -18,7 +18,7 @@ lib/
 │   ├── api.dart                  Zentraler Zugangspunkt (exportiert die übrigen Dateien)
 │   ├── api_contract.dart         Schnittstelle, die jede API-Version erfüllen muss
 │   ├── api_config.dart           Serveradresse-Normalisierung, Versionsauswahl
-│   ├── api_factory.dart          createMemosApi(): einzige Stelle, die eine Version kennt
+│   ├── api_config.dart          createMemosApi(): einzige Stelle, die eine Version kennt
 │   └── versions/
 │       ├── api_v1.dart           Client für API v1
 │       └── api_v1_endpoints.dart Endpunkte von v1 (part-Datei)
@@ -82,7 +82,7 @@ Die übrige App spricht den Server nur über `api/api.dart` an. Ändert sich die
 | `api.dart` | Zentraler Zugangspunkt, exportiert Vertrag, Konfiguration, Factory und v1. |
 | `api_contract.dart` | `MemosApiContract` und `MemosApiException`: was jede Version können muss. |
 | `api_config.dart` | Normalisierung der Serveradresse, Auswahl der API-Version (`MemosApiVersion`). |
-| `api_factory.dart` | `createMemosApi(url, token, …)` erzeugt den Client der gewählten Version. |
+| `api_config.dart` | `createMemosApi(url, token, …)` erzeugt den Client der gewählten Version. |
 | `versions/api_v1.dart` | Client für die aktuelle Memos-API (ohne `v1`-Pfadpräfix, ab Memos 26.10.0). |
 | `versions/api_v1_endpoints.dart` | Die einzelnen Endpunkte von v1 (Notizen, Bereiche, Anhänge, Relationen). |
 
@@ -90,7 +90,7 @@ Die übrige App spricht den Server nur über `api/api.dart` an. Ändert sich die
 
 1. `versions/api_v2.dart` anlegen und `MemosApiContract` implementieren.
 2. `MemosApiVersion` in `api_config.dart` um `v2` erweitern.
-3. In `api_factory.dart` den neuen Fall ergänzen.
+3. In `api_config.dart` den neuen Fall ergänzen.
 
 `AppState`, `SyncService` und `AttachmentService` kennen nur `MemosApiContract` und müssen nicht angepasst werden.
 

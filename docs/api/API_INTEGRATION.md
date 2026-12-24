@@ -9,7 +9,7 @@
 
 ## Bewusst noch nicht in den bestehenden Client eingehängt
 
-Die ZIP mit dem Dart-Code enthält `api.dart`, `api_factory.dart`, `api_config.dart`, `api_contract.dart` und den Adapter `versions/api_v1.dart` samt Endpunkt-Mixin. Sie enthält aber **nicht** die Klasse bzw. Datei, die die Secrets speichert, und auch nicht den Aufrufer, der `createMemosApi()` beim Verbinden aufruft. Daher kann die Versionserkennung hier noch nicht sicher in den tatsächlichen App-Lebenszyklus eingebaut werden, ohne bestehende Aufrufe oder die Speicherung zu erraten.
+Die ZIP mit dem Dart-Code enthält `api.dart`, `api_config.dart`, `api_config.dart`, `api_contract.dart` und den Adapter `versions/api_v1.dart` samt Endpunkt-Mixin. Sie enthält aber **nicht** die Klasse bzw. Datei, die die Secrets speichert, und auch nicht den Aufrufer, der `createMemosApi()` beim Verbinden aufruft. Daher kann die Versionserkennung hier noch nicht sicher in den tatsächlichen App-Lebenszyklus eingebaut werden, ohne bestehende Aufrufe oder die Speicherung zu erraten.
 
 Außerdem ist der vorhandene Adapter `MemosApi` aktuell auf `/api/...` fest verdrahtet, obwohl er `api_v1` heißt. Die älteren OpenAPI-Dateien verwenden dagegen `/api/v1/...`; das ist nicht nur ein String-Präfix: einzelne Ressourcen und Request-/Response-Schemas unterscheiden sich. Ein pauschales Umschalten des Präfixes wäre deshalb keine vollständige Kompatibilitätslösung.
 

@@ -1,6 +1,6 @@
-﻿import '../modelle/note.dart';
-import '../modelle/saved_view.dart';
-import '../modelle/space.dart';
+import 'package:notiz_app/daten/notizen/note.dart';
+import 'package:notiz_app/daten/ansichten/space.dart';
+import 'package:notiz_app/daten/ansichten/saved_view.dart';
 
 /// Alles, was beim App-Start aus der lokalen SQLite-Datenbank geladen wird.
 ///

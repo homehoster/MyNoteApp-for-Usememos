@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive_io.dart';
@@ -6,7 +6,8 @@ import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import '../../core/locales.dart';
+import 'package:notiz_app/core/locales.dart';
+
 import '../appdb/local_store.dart';
 
 /// Backup-Format: erzeugt und liest die versionierte ZIP-Datei.

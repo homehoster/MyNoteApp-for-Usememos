@@ -6,8 +6,9 @@ import 'package:path/path.dart' as p;
 import 'package:saf_stream/saf_stream.dart';
 import 'package:saf_util/saf_util.dart';
 
-import '../../core/locales.dart';
-import '../../core/log.dart';
+import 'package:notiz_app/core/locales.dart';
+
+import 'package:notiz_app/core/log.dart';
 import '../appdb/store.dart';
 
 /// Schreibt Backups in den vom Nutzer gewählten Ordner.

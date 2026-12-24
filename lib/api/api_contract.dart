@@ -1,5 +1,5 @@
-import '../daten/modelle/note.dart';
-import '../daten/modelle/space.dart';
+import 'package:notiz_app/daten/notizen/note.dart';
+import 'package:notiz_app/daten/ansichten/space.dart';
 
 /// Vertrag für die Kommunikation mit einem Memos-kompatiblen Server.
 ///

@@ -1,16 +1,16 @@
-﻿import 'dart:io';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:provider/provider.dart';
 
-import '../../daten/modelle/note.dart';
-import '../helfer/task_doc.dart';
-import '../../core/locales.dart';
-import '../../daten/app_state.dart';
-import '../helfer/markdown_image_blocker.dart';
-import '../helfer/markdown_styles.dart';
+import 'package:notiz_app/daten/notizen/note.dart';
+import 'package:notiz_app/ui/notiz/editor/note_task_suported.dart';
+import 'package:notiz_app/core/locales.dart';
+import 'package:notiz_app/daten/zustand/app_state.dart';
+import 'package:notiz_app/ui/gemeinsam/markdown/markdown_image_blocker.dart';
+import 'package:notiz_app/ui/gemeinsam/markdown/markdown_styles.dart';
 
 final _headingRe = RegExp(r'^\s*#{1,6}\s+(.*)$');
 final _doneLineRe = RegExp(r'^\s*[-*] \[[xX]\]');

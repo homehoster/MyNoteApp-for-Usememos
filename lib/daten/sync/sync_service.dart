@@ -1,12 +1,14 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import '../modelle/note.dart';
-import '../modelle/space.dart';
-import '../../api/api.dart';
-import '../../core/locales.dart';
-import '../../core/log.dart';
+import '../notizen/note.dart';
+import '../ansichten/space.dart';
+import 'package:notiz_app/api/api.dart';
+
+import 'package:notiz_app/core/locales.dart';
+
+import 'package:notiz_app/core/log.dart';
 import '../appdb/store.dart';
 
 /// Was der [SyncService] vom Anwendungszustand braucht.

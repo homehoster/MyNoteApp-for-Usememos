@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Überschrift eines Hauptabschnitts der Einstellungen.
 class SettingsSectionHeader extends StatelessWidget {

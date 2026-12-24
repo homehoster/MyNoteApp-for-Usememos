@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../helfer/app_version_text.dart';
-import '../../../core/locales.dart';
+import 'package:notiz_app/ui/gemeinsam/widgets/app_version_text.dart';
+import 'package:notiz_app/core/locales.dart';
+
 import 'abschnitt_kopf.dart';
 
 /// Info: App-Name, Version und Beschreibung.

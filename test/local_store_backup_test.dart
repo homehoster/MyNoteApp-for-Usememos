@@ -1,12 +1,12 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:notiz_app/daten/modelle/note.dart';
-import 'package:notiz_app/daten/modelle/saved_view.dart';
-import 'package:notiz_app/daten/modelle/space.dart';
+import 'package:notiz_app/daten/notizen/note.dart';
+import 'package:notiz_app/daten/ansichten/saved_view.dart';
+import 'package:notiz_app/daten/ansichten/space.dart';
 import 'package:notiz_app/daten/appdb/store.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:notiz_app/daten/modelle/note.dart';
-import 'package:notiz_app/ui/notiz/note_location_open_edit.dart';
+import 'package:notiz_app/daten/notizen/note.dart';
+import 'package:notiz_app/ui/notiz/anhaenge/note_location.dart';
 
 void main() {
   testWidgets('Standortnamen-Dialog schließt über Abbrechen', (tester) async {

@@ -1,5 +1,4 @@
 part of 'api_v1.dart';
-
 /// Fachliche Endpunkte der ersten Memos-API-Version.
 ///
 /// Das Mixin wird vom HTTP-Adapter eingebunden. Die Methoden erfüllen damit

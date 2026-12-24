@@ -1,4 +1,4 @@
-﻿// Generiert von apply_fix_v2.dart – nicht von Hand bearbeiten.
+// Generiert von apply_fix_v2.dart – nicht von Hand bearbeiten.
 import 'dart:convert';
 import 'dart:ui' as ui;
 

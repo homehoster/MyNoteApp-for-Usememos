@@ -1,11 +1,13 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-import '../modelle/note.dart';
-import '../../api/api.dart';
-import '../../core/locales.dart';
-import '../../core/log.dart';
+import '../notizen/note.dart';
+import 'package:notiz_app/api/api.dart';
+
+import 'package:notiz_app/core/locales.dart';
+
+import 'package:notiz_app/core/log.dart';
 import '../appdb/store.dart';
 
 /// Dateiarbeit rund um Anhänge.

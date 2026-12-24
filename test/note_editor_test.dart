@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:notiz_app/daten/app_state.dart';
-import 'package:notiz_app/daten/modelle/note.dart';
-import 'package:notiz_app/ui/helfer/note_search_highlight.dart';
-import 'package:notiz_app/ui/notiz/note_ansicht.dart';
-import 'package:notiz_app/ui/notiz/note_suported_edit.dart';
-import 'package:notiz_app/ui/helfer/task_doc.dart';
+import 'package:notiz_app/daten/zustand/app_state.dart';
+import 'package:notiz_app/daten/notizen/note.dart';
+import 'package:notiz_app/ui/gemeinsam/suche/note_search_bar.dart';
+import 'package:notiz_app/ui/notiz/ansicht/note_ansicht.dart';
+import 'package:notiz_app/ui/notiz/editor/note_editor.dart';
+import 'package:notiz_app/ui/notiz/editor/note_task_suported.dart';
 
 void main() {
   testWidgets('note tables use the dark theme foreground', (tester) async {

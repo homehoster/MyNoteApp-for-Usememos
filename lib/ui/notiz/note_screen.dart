@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -6,23 +6,21 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../daten/modelle/note.dart';
-import '../helfer/note_toc.dart';
-import '../helfer/task_doc.dart';
-import '../helfer/note_table_editor.dart';
-import '../../core/locales.dart';
-import '../../daten/app_state.dart';
-import '../helfer/note_media_actions.dart';
-import 'note_relation_section.dart';
-import 'note_appbar_aktionen.dart';
-import 'note_drawer.dart';
-import 'note_modus_umschalter.dart';
-import 'note_ansicht.dart';
-import 'note_markdown.dart';
-import '../helfer/note_search_bar.dart';
-import '../helfer/note_search_highlight.dart';
-import 'note_suported_edit.dart';
-import 'note_location_add.dart';
+import 'package:notiz_app/daten/notizen/note.dart';
+import 'package:notiz_app/ui/notiz/editor/note_task_suported.dart';
+import 'package:notiz_app/ui/notiz/editor/note_table_editor.dart';
+import 'package:notiz_app/core/locales.dart';
+import 'package:notiz_app/daten/zustand/app_state.dart';
+import 'package:notiz_app/ui/notiz/anhaenge/note_attachment_actions.dart';
+import 'package:notiz_app/ui/notiz/anhaenge/note_linked_notes.dart';
+import 'package:notiz_app/ui/notiz/appbar/note_appbar_actions.dart';
+import 'package:notiz_app/ui/notiz/navigation/note_drawer.dart';
+import 'package:notiz_app/ui/notiz/navigation/note_mode_switcher.dart';
+import 'package:notiz_app/ui/notiz/ansicht/note_ansicht.dart';
+import 'package:notiz_app/ui/notiz/markdown/note_markdown.dart';
+import 'package:notiz_app/ui/gemeinsam/suche/note_search_bar.dart';
+import 'package:notiz_app/ui/notiz/editor/note_editor.dart';
+import 'package:notiz_app/ui/notiz/anhaenge/note_location.dart';
 
 const _compactFooterSectionExtent = 97.0;
 

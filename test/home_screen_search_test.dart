@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:notiz_app/daten/app_state.dart';
-import 'package:notiz_app/daten/modelle/note.dart';
+import 'package:notiz_app/daten/zustand/app_state.dart';
+import 'package:notiz_app/daten/notizen/note.dart';
 import 'package:notiz_app/ui/hauptanzeige/home_screen.dart';
 import 'package:notiz_app/ui/hauptanzeige/note_card.dart';
 import 'package:provider/provider.dart';
