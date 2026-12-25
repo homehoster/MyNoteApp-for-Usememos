@@ -42,7 +42,9 @@ void main() {
                 editing: editing,
                 textControllerFor: (textSegment) =>
                     SearchHighlightTextController(text: textSegment.text),
+                textFocusNodeFor: (_) => FocusNode(),
                 onTextChanged: (_, _) {},
+                onCursorChanged: (_) {},
                 onLinkTap: (_) {},
                 edit: edit,
                 onChanged: () {},

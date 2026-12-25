@@ -37,6 +37,17 @@ void main() {
     expect(serializeDoc(segments), '- [ ] Parent\n  - [x] Child');
   });
 
+  test('inserts list markers on the cursor line', () {
+    final inserted = insertListMarkerAtOffset(
+      'Vorher\nEintrag',
+      'Vorher\nEin'.length,
+      TaskListType.bullet,
+    );
+
+    expect(inserted.text, 'Vorher\n- Eintrag');
+    expect(inserted.cursorOffset, 'Vorher\n- '.length);
+  });
+
   test('removeTask finds nested task', () {
     final child = Task('Child');
     final parent = Task('Parent', children: [child]);

@@ -7,17 +7,28 @@ import 'package:notiz_app/ui/gemeinsam/markdown/markdown_table.dart';
 typedef _TableEditResult = ({List<List<String>> rows, List<String> separators});
 
 /// Öffnet die geführte Verwaltung und gibt Markdown nur bei Bestätigung zurück.
-Future<String?> showNoteTableEditor(BuildContext context, String markdown) {
+Future<String?> showNoteTableEditor(
+  BuildContext context,
+  String markdown, {
+  int? insertionOffset,
+}) {
   return showDialog<String>(
     context: context,
-    builder: (_) => _TableManagerDialog(markdown: markdown),
+    builder: (_) => _TableManagerDialog(
+      markdown: markdown,
+      insertionOffset: insertionOffset,
+    ),
   );
 }
 
 class _TableManagerDialog extends StatefulWidget {
   final String markdown;
+  final int? insertionOffset;
 
-  const _TableManagerDialog({required this.markdown});
+  const _TableManagerDialog({
+    required this.markdown,
+    required this.insertionOffset,
+  });
 
   @override
   State<_TableManagerDialog> createState() => _TableManagerDialogState();
@@ -25,6 +36,7 @@ class _TableManagerDialog extends StatefulWidget {
 
 class _TableManagerDialogState extends State<_TableManagerDialog> {
   late String _markdown = widget.markdown;
+  late int? _insertionOffset = widget.insertionOffset;
 
   Future<void> _addTable() async {
     final result = await _editTable(
@@ -37,7 +49,14 @@ class _TableManagerDialogState extends State<_TableManagerDialog> {
     if (result == null || !mounted) return;
     final table = serializeMarkdownTable(result.rows, result.separators);
     setState(() {
-      _markdown = _markdown.trim().isEmpty ? table : '$_markdown\n\n$table';
+      final offset = _insertionOffset;
+      if (offset == null) {
+        _markdown = _markdown.trim().isEmpty ? table : '$_markdown\n\n$table';
+      } else {
+        final inserted = insertMarkdownTableAt(_markdown, table, offset);
+        _markdown = inserted.markdown;
+        _insertionOffset = inserted.cursorOffset;
+      }
     });
   }
 
@@ -56,6 +75,11 @@ class _TableManagerDialogState extends State<_TableManagerDialog> {
     if (result == null || !mounted) return;
     final updated = serializeMarkdownTable(result.rows, result.separators);
     setState(() {
+      final insertionOffset = _insertionOffset;
+      if (insertionOffset != null && block.start < insertionOffset) {
+        _insertionOffset =
+            insertionOffset + updated.length - (block.end - block.start);
+      }
       _markdown = _markdown.replaceRange(block.start, block.end, updated);
     });
   }
@@ -80,6 +104,12 @@ class _TableManagerDialogState extends State<_TableManagerDialog> {
     );
     if (shouldDelete != true || !mounted) return;
     setState(() {
+      final insertionOffset = _insertionOffset;
+      if (insertionOffset != null && block.start < insertionOffset) {
+        _insertionOffset = insertionOffset <= block.end
+            ? block.start
+            : insertionOffset - (block.end - block.start);
+      }
       _markdown = _markdown.replaceRange(block.start, block.end, '');
     });
   }

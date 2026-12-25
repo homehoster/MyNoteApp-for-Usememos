@@ -102,6 +102,36 @@ String serializeMarkdownTable(
   ].join('\n');
 }
 
+/// Fügt eine Tabelle an einer Textposition als separaten Markdown-Block ein.
+({String markdown, int cursorOffset}) insertMarkdownTableAt(
+  String markdown,
+  String table,
+  int offset,
+) {
+  final position = offset.clamp(0, markdown.length).toInt();
+  final before = markdown.substring(0, position);
+  final after = markdown.substring(position);
+  final prefix = before.isEmpty
+      ? ''
+      : before.endsWith('\n\n')
+      ? ''
+      : before.endsWith('\n')
+      ? '\n'
+      : '\n\n';
+  final suffix = after.isEmpty
+      ? ''
+      : after.startsWith('\n\n')
+      ? ''
+      : after.startsWith('\n')
+      ? '\n'
+      : '\n\n';
+
+  return (
+    markdown: '$before$prefix$table$suffix$after',
+    cursorOffset: before.length + prefix.length + table.length,
+  );
+}
+
 List<String>? _parseTableRow(String line) {
   final trimmed = line.trim();
   if (!trimmed.contains('|')) return null;

@@ -22,6 +22,27 @@ class Task {
 /// Art der Markdown-Liste in einem zusammenhängenden Listensegment.
 enum TaskListType { task, bullet, numbered }
 
+/// Setzt den Listenmarker an den Anfang der Zeile mit der Cursorposition.
+({String text, int cursorOffset}) insertListMarkerAtOffset(
+  String text,
+  int offset,
+  TaskListType type,
+) {
+  final position = offset.clamp(0, text.length).toInt();
+  final lineStart = position == 0
+      ? 0
+      : text.lastIndexOf('\n', position - 1) + 1;
+  final prefix = switch (type) {
+    TaskListType.task => '- [ ] ',
+    TaskListType.bullet => '- ',
+    TaskListType.numbered => '1. ',
+  };
+  return (
+    text: text.replaceRange(lineStart, lineStart, prefix),
+    cursorOffset: lineStart + prefix.length,
+  );
+}
+
 /// Gemeinsame Basis für die Segmente eines Notizdokuments.
 abstract class Segment {}
 

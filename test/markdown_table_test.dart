@@ -37,6 +37,20 @@ void main() {
     );
   });
 
+  test('inserts a table at the cursor with Markdown block separators', () {
+    const table = '| A |\n| --- |';
+    final inserted = insertMarkdownTableAt('Vorher\nNachher', table, 7);
+
+    expect(inserted.markdown, 'Vorher\n\n| A |\n| --- |\n\nNachher');
+    expect(
+      inserted.markdown.substring(
+        inserted.cursorOffset - table.length,
+        inserted.cursorOffset,
+      ),
+      table,
+    );
+  });
+
   test('does not recognize pipe text without a separator row as a table', () {
     expect(findMarkdownTables('| normaler Text | noch Text |'), isEmpty);
   });
@@ -51,6 +65,7 @@ void main() {
   testWidgets('guided editor creates a table with added row and column', (
     tester,
   ) async {
+    const source = 'before\nafter';
     String? result;
     await tester.pumpWidget(
       MaterialApp(
@@ -58,7 +73,11 @@ void main() {
           builder: (context) => Scaffold(
             body: TextButton(
               onPressed: () async {
-                result = await showNoteTableEditor(context, '');
+                result = await showNoteTableEditor(
+                  context,
+                  source,
+                  insertionOffset: 'before\n'.length,
+                );
               },
               child: const Text('open'),
             ),
@@ -92,6 +111,8 @@ void main() {
     expect(findMarkdownTables(result!), hasLength(1));
     expect(findMarkdownTables(result!).single.rows, hasLength(2));
     expect(findMarkdownTables(result!).single.rows.first, hasLength(2));
+    expect(result, startsWith('before\n\n'));
+    expect(result, endsWith('\n\nafter'));
   });
 
   testWidgets('guided editor deletes a table and keeps surrounding text', (

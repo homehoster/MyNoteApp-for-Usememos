@@ -25,7 +25,9 @@ class NoteViewBody extends StatelessWidget {
   final bool editing;
   final SearchHighlightTextController Function(TextSeg segment)
   textControllerFor;
+  final FocusNode Function(TextSeg segment) textFocusNodeFor;
   final void Function(TextSeg segment, String value) onTextChanged;
+  final ValueChanged<int> onCursorChanged;
 
   /// Antippen eines Links im Markdown (Notizsprung oder externer Link).
   final ValueChanged<String?> onLinkTap;
@@ -45,7 +47,9 @@ class NoteViewBody extends StatelessWidget {
     required this.scrollController,
     required this.editing,
     required this.textControllerFor,
+    required this.textFocusNodeFor,
     required this.onTextChanged,
+    required this.onCursorChanged,
     required this.onLinkTap,
     required this.edit,
     required this.onChanged,
@@ -61,10 +65,16 @@ class NoteViewBody extends StatelessWidget {
     if (editing) {
       final tables = findMarkdownTables(seg.text);
       if (tables.isNotEmpty) {
-        return _editableTextWithTables(context, seg, tables);
+        return _editableTextWithTables(
+          context,
+          seg,
+          tables,
+          _documentOffsetFor(seg),
+        );
       }
       return TextField(
         controller: textControllerFor(seg),
+        focusNode: textFocusNodeFor(seg),
         maxLines: null,
         onChanged: (value) => onTextChanged(seg, value),
         style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
@@ -85,10 +95,20 @@ class NoteViewBody extends StatelessWidget {
     );
   }
 
+  int _documentOffsetFor(TextSeg target) {
+    var offset = 0;
+    for (final segment in segments) {
+      if (identical(segment, target)) return offset;
+      offset += serializeDoc([segment]).length + 1;
+    }
+    return offset;
+  }
+
   Widget _editableTextWithTables(
     BuildContext context,
     TextSeg segment,
     List<MarkdownTableBlock> tables,
+    int documentStart,
   ) {
     final children = <Widget>[];
     var cursor = 0;
@@ -102,6 +122,8 @@ class NoteViewBody extends StatelessWidget {
             key: ValueKey('text-$index'),
             value: segment.text.substring(start, end),
             searchQuery: searchQuery,
+            documentOffset: documentStart + start,
+            onCursorChanged: onCursorChanged,
             onChanged: (value) => onTextChanged(
               segment,
               segment.text.replaceRange(start, end, value),
@@ -122,6 +144,8 @@ class NoteViewBody extends StatelessWidget {
           key: const ValueKey('text-after-table'),
           value: segment.text.substring(start, end),
           searchQuery: searchQuery,
+          documentOffset: documentStart + start,
+          onCursorChanged: onCursorChanged,
           onChanged: (value) => onTextChanged(
             segment,
             segment.text.replaceRange(start, end, value),
@@ -187,12 +211,16 @@ class NoteViewBody extends StatelessWidget {
 class _InlineMarkdownText extends StatefulWidget {
   final String value;
   final String searchQuery;
+  final int documentOffset;
+  final ValueChanged<int> onCursorChanged;
   final ValueChanged<String> onChanged;
 
   const _InlineMarkdownText({
     super.key,
     required this.value,
     required this.searchQuery,
+    required this.documentOffset,
+    required this.onCursorChanged,
     required this.onChanged,
   });
 
@@ -206,11 +234,22 @@ class _InlineMarkdownTextState extends State<_InlineMarkdownText> {
         text: widget.value,
         searchQuery: widget.searchQuery,
       );
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_selectionChanged);
+    _focusNode.addListener(_selectionChanged);
+  }
 
   @override
   void didUpdateWidget(covariant _InlineMarkdownText oldWidget) {
     super.didUpdateWidget(oldWidget);
     _controller.searchQuery = widget.searchQuery;
+    if (oldWidget.documentOffset != widget.documentOffset) {
+      _selectionChanged();
+    }
     if (_controller.text != widget.value) {
       _controller.value = TextEditingValue(
         text: widget.value,
@@ -221,13 +260,24 @@ class _InlineMarkdownTextState extends State<_InlineMarkdownText> {
 
   @override
   void dispose() {
+    _controller.removeListener(_selectionChanged);
+    _focusNode.removeListener(_selectionChanged);
+    _focusNode.dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  void _selectionChanged() {
+    if (!_focusNode.hasFocus || !_controller.selection.isValid) return;
+    widget.onCursorChanged(
+      widget.documentOffset + _controller.selection.extentOffset,
+    );
   }
 
   @override
   Widget build(BuildContext context) => TextField(
     controller: _controller,
+    focusNode: _focusNode,
     maxLines: null,
     onChanged: widget.onChanged,
     style: TextStyle(color: Theme.of(context).colorScheme.onSurface),

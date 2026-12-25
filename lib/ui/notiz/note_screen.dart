@@ -59,6 +59,8 @@ class _NoteScreenState extends State<NoteScreen> {
 
   /// Eigene Textfelder für Textabschnitte im Editor-Modus (Modus 1).
   final Map<TextSeg, SearchHighlightTextController> _viewTextControllers = {};
+  final Map<TextSeg, FocusNode> _viewFocusNodes = {};
+  int? _activeViewCursorOffset;
   final Map<Segment, GlobalKey> _segmentKeys = {};
   final ScrollController _viewScrollController = ScrollController();
   final ScrollController _editorScrollController = ScrollController();
@@ -93,6 +95,9 @@ class _NoteScreenState extends State<NoteScreen> {
     _searchController.dispose();
     for (final controller in _viewTextControllers.values) {
       controller.dispose();
+    }
+    for (final focusNode in _viewFocusNodes.values) {
+      focusNode.dispose();
     }
     _viewScrollController.dispose();
     _editorScrollController.dispose();
@@ -192,6 +197,7 @@ class _NoteScreenState extends State<NoteScreen> {
   void _setMode(int m) {
     if (m == mode) return;
     final offset = _currentDocumentOffset();
+    _activeViewCursorOffset = null;
     if (m != 2) {
       if (mode == 2) segs = parseDoc(c.text); // aus dem Rohtext neu einlesen
       edit.fresh = null;
@@ -214,15 +220,13 @@ class _NoteScreenState extends State<NoteScreen> {
     for (final segment in _viewTextControllers.keys.toList()) {
       if (!textSegments.contains(segment)) {
         _viewTextControllers.remove(segment)?.dispose();
+        _viewFocusNodes.remove(segment)?.dispose();
       }
     }
     for (final segment in textSegments) {
       final controller = _viewTextControllers[segment];
       if (controller == null) {
-        _viewTextControllers[segment] = SearchHighlightTextController(
-          text: segment.text,
-          searchQuery: _searchController.text,
-        );
+        _viewController(segment);
       } else if (controller.text != segment.text) {
         controller.value = TextEditingValue(
           text: segment.text,
@@ -443,13 +447,43 @@ class _NoteScreenState extends State<NoteScreen> {
   // --- Textabschnitte und Listen in der Ansicht --------------------------------
 
   SearchHighlightTextController _viewController(TextSeg segment) =>
-      _viewTextControllers.putIfAbsent(
-        segment,
-        () => SearchHighlightTextController(
+      _viewTextControllers.putIfAbsent(segment, () {
+        final focusNode = _viewFocusNode(segment);
+        final controller = SearchHighlightTextController(
           text: segment.text,
           searchQuery: _searchController.text,
-        ),
-      );
+        );
+        controller.addListener(() {
+          if (focusNode.hasFocus) _captureViewCursor(segment);
+        });
+        return controller;
+      });
+
+  FocusNode _viewFocusNode(TextSeg segment) =>
+      _viewFocusNodes.putIfAbsent(segment, () {
+        final focusNode = FocusNode();
+        focusNode.addListener(() {
+          if (focusNode.hasFocus) _captureViewCursor(segment);
+        });
+        return focusNode;
+      });
+
+  void _captureViewCursor(TextSeg segment) {
+    final controller = _viewTextControllers[segment];
+    if (controller == null || !controller.selection.isValid) return;
+    var offset = 0;
+    for (final current in segs) {
+      if (identical(current, segment)) {
+        _activeViewCursorOffset =
+            offset +
+            controller.selection.extentOffset
+                .clamp(0, segment.text.length)
+                .toInt();
+        return;
+      }
+      offset += serializeDoc([current]).length + 1;
+    }
+  }
 
   void _viewTextChanged(TextSeg segment, String value) {
     segment.text = value;
@@ -469,10 +503,25 @@ class _NoteScreenState extends State<NoteScreen> {
     _changed();
   }
 
-  /// Hängt einen leeren Eintrag an die letzte Liste gleichen Typs an
-  /// (oder legt eine neue Liste an) und startet die Eingabe.
-  void _addListItem(TaskListType type) {
+  /// Fügt einen Eintrag am aktiven Cursor ein, andernfalls ans Notizende.
+  void _addListItem(TaskListType type, {int? insertionOffset}) {
     if (!s.assistedEditingEnabled) return;
+    if (insertionOffset != null) {
+      final inserted = insertListMarkerAtOffset(c.text, insertionOffset, type);
+      c.value = TextEditingValue(
+        text: inserted.text,
+        selection: TextSelection.collapsed(offset: inserted.cursorOffset),
+      );
+      _activeViewCursorOffset = inserted.cursorOffset;
+      segs = parseDoc(c.text);
+      edit.fresh = null;
+      _syncViewTextControllers();
+      _currentMatch = -1;
+      _schedule();
+      setState(() {});
+      return;
+    }
+
     final t = Task('');
     setState(() {
       if (segs.isNotEmpty &&
@@ -487,9 +536,32 @@ class _NoteScreenState extends State<NoteScreen> {
     _changed();
   }
 
+  int? _focusedViewDocumentOffset() {
+    final focusedField = FocusManager.instance.primaryFocus?.context
+        ?.findAncestorStateOfType<EditableTextState>();
+    if (focusedField != null) {
+      final controller = focusedField.widget.controller;
+      final selection = controller.selection;
+      if (selection.isValid) {
+        var documentOffset = 0;
+        for (final segment in segs) {
+          final length = serializeDoc([segment]).length;
+          if (segment is TextSeg &&
+              identical(_viewTextControllers[segment], controller)) {
+            return documentOffset +
+                selection.extentOffset.clamp(0, segment.text.length).toInt();
+          }
+          documentOffset += length + 1;
+        }
+      }
+    }
+    return _activeViewCursorOffset;
+  }
+
   // --- „+“-Menü ----------------------------------------------------------------
 
   Future<void> _showAddMenu() async {
+    final insertionOffset = mode == 1 ? _focusedViewDocumentOffset() : null;
     final action = await showNoteAddMenu(
       context,
       assistedEditingEnabled: s.assistedEditingEnabled,
@@ -498,17 +570,22 @@ class _NoteScreenState extends State<NoteScreen> {
     final media = NoteMediaActions(state: s, note: widget.note);
     switch (action) {
       case NoteAddAction.task:
-        _addListItem(TaskListType.task);
+        _addListItem(TaskListType.task, insertionOffset: insertionOffset);
       case NoteAddAction.bullet:
-        _addListItem(TaskListType.bullet);
+        _addListItem(TaskListType.bullet, insertionOffset: insertionOffset);
       case NoteAddAction.numbered:
-        _addListItem(TaskListType.numbered);
+        _addListItem(TaskListType.numbered, insertionOffset: insertionOffset);
       case NoteAddAction.table:
-        final updated = await showNoteTableEditor(context, c.text);
+        final updated = await showNoteTableEditor(
+          context,
+          c.text,
+          insertionOffset: insertionOffset,
+        );
         if (updated != null && mounted && updated != c.text) {
           c.text = updated;
           segs = parseDoc(updated);
           _syncViewTextControllers();
+          _activeViewCursorOffset = insertionOffset;
           _schedule();
           setState(() {});
         }
@@ -544,6 +621,8 @@ class _NoteScreenState extends State<NoteScreen> {
         scrollController: _viewScrollController,
         editing: mode == 1,
         textControllerFor: _viewController,
+        textFocusNodeFor: _viewFocusNode,
+        onCursorChanged: (offset) => _activeViewCursorOffset = offset,
         onTextChanged: _viewTextChanged,
         onLinkTap: (href) => _handleMarkdownLink(href, navigation),
         edit: edit,
