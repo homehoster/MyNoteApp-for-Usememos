@@ -5,11 +5,63 @@ import 'package:provider/provider.dart';
 import 'package:notiz_app/daten/zustand/app_state.dart';
 import 'package:notiz_app/daten/notizen/note.dart';
 import 'package:notiz_app/ui/gemeinsam/suche/note_search_bar.dart';
+import 'package:notiz_app/ui/notiz/anhaenge/note_fuss.dart';
 import 'package:notiz_app/ui/notiz/ansicht/note_ansicht.dart';
 import 'package:notiz_app/ui/notiz/editor/note_editor.dart';
 import 'package:notiz_app/ui/notiz/editor/note_task_suported.dart';
 
 void main() {
+  testWidgets('note footer hides attachments while keyboard is visible', (
+    tester,
+  ) async {
+    final note = Note(
+      id: 'note',
+      content: '',
+      updated: DateTime(2026),
+      attachments: const [
+        NoteAttachment(
+          name: 'attachments/test',
+          filename: 'test.txt',
+          type: 'text/plain',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => AppState(),
+        child: MaterialApp(
+          home: Scaffold(
+            body: NoteFooter(
+              note: note,
+              onOpenLink: (_) {},
+              onOpenNote: (_) {},
+              keyboardVisible: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('test.txt'), findsNothing);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => AppState(),
+        child: MaterialApp(
+          home: Scaffold(
+            body: NoteFooter(
+              note: note,
+              onOpenLink: (_) {},
+              onOpenNote: (_) {},
+              keyboardVisible: false,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('test.txt'), findsOneWidget);
+  });
+
   testWidgets('note tables use the dark theme foreground', (tester) async {
     final theme = ThemeData(
       colorScheme: ColorScheme.fromSeed(
@@ -53,6 +105,7 @@ void main() {
                 onOpenLink: (_) {},
                 onOpenNote: (_) {},
                 searchQuery: '',
+                keyboardVisible: false,
               ),
             ),
           ),
@@ -143,5 +196,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('task suggestions appear above the edited row', (tester) async {
+    final freshTask = Task('Existing');
+    final existingTasks = TaskSeg([Task('Existing item')]);
+    final edit = TaskEditCtx(segments: () => [existingTasks], reuse: (_, _) {})
+      ..fresh = freshTask;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TaskSegView(
+            seg: TaskSeg([freshTask]),
+            edit: edit,
+            onChanged: () {},
+            onOpenLink: (_) {},
+            assistedEditingEnabled: true,
+            textEditable: true,
+            blockMarkdownImages: false,
+            searchQuery: '',
+          ),
+        ),
+      ),
+    );
+
+    final suggestion = find.text('Existing item');
+    final editor = find.byType(TextField);
+    expect(suggestion, findsOneWidget);
+    expect(
+      tester.getTopLeft(suggestion).dy,
+      lessThan(tester.getTopLeft(editor).dy),
+    );
   });
 }

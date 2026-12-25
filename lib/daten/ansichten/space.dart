@@ -1,3 +1,7 @@
+/// Von Memos geladener Arbeitsbereich (Space).
+///
+/// Die Daten werden im lokalen SQLite-Bestand zwischengespeichert und können
+/// deshalb auch ohne erreichbaren Server für die Navigation verwendet werden.
 class MemoSpace {
   final String name;
   final String title;

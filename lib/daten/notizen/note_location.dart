@@ -1,3 +1,7 @@
+/// Standortdaten, die einer Notiz zugeordnet sind.
+///
+/// [latitude] und [longitude] enthalten die Koordinaten. [placeholder] kann
+/// einen vom Nutzer sichtbaren Ortsnamen oder eine Kurzbezeichnung enthalten.
 class NoteLocation {
   final double latitude;
   final double longitude;

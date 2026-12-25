@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:notiz_app/daten/notizen/note.dart';
 import 'package:notiz_app/core/locales.dart';
 import 'package:notiz_app/ui/notiz/anhaenge/note_fuss.dart';
+
 import 'note_toolbar.dart';
 
 /// Markdown-Modus (Modus 2): Rohtext mit Werkzeugleiste.
@@ -17,6 +18,7 @@ class NoteMarkdownBody extends StatelessWidget {
   final VoidCallback onChanged;
   final ValueChanged<String?> onOpenLink;
   final ValueChanged<Note> onOpenNote;
+  final bool keyboardVisible;
 
   const NoteMarkdownBody({
     super.key,
@@ -28,6 +30,7 @@ class NoteMarkdownBody extends StatelessWidget {
     required this.onChanged,
     required this.onOpenLink,
     required this.onOpenNote,
+    required this.keyboardVisible,
   });
 
   @override
@@ -63,7 +66,12 @@ class NoteMarkdownBody extends StatelessWidget {
             ),
           ),
         ),
-        NoteFooter(note: note, onOpenLink: onOpenLink, onOpenNote: onOpenNote),
+        NoteFooter(
+          note: note,
+          onOpenLink: onOpenLink,
+          onOpenNote: onOpenNote,
+          keyboardVisible: keyboardVisible,
+        ),
       ],
     );
   }

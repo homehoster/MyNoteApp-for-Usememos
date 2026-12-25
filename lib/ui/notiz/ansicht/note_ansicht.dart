@@ -38,6 +38,7 @@ class NoteViewBody extends StatelessWidget {
   final ValueChanged<String?> onOpenLink;
   final ValueChanged<Note> onOpenNote;
   final String searchQuery;
+  final bool keyboardVisible;
 
   const NoteViewBody({
     super.key,
@@ -58,6 +59,7 @@ class NoteViewBody extends StatelessWidget {
     required this.onOpenLink,
     required this.onOpenNote,
     required this.searchQuery,
+    required this.keyboardVisible,
   });
 
   Widget _segment(BuildContext context, TextSeg seg) {
@@ -202,7 +204,12 @@ class NoteViewBody extends StatelessWidget {
             ),
           ),
         ),
-        NoteFooter(note: note, onOpenLink: onOpenLink, onOpenNote: onOpenNote),
+        NoteFooter(
+          note: note,
+          onOpenLink: onOpenLink,
+          onOpenNote: onOpenNote,
+          keyboardVisible: keyboardVisible,
+        ),
       ],
     );
   }

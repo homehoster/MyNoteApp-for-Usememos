@@ -612,7 +612,11 @@ class _NoteScreenState extends State<NoteScreen> {
 
   // --- Inhalt --------------------------------------------------------------------
 
-  Widget _body(bool blockMarkdownImages, NoteNavigation navigation) {
+  Widget _body(
+    bool blockMarkdownImages,
+    NoteNavigation navigation,
+    bool keyboardVisible,
+  ) {
     if (mode != 2) {
       return NoteViewBody(
         note: widget.note,
@@ -632,6 +636,7 @@ class _NoteScreenState extends State<NoteScreen> {
         onOpenLink: _openLink,
         onOpenNote: _openNote,
         searchQuery: _searchController.text,
+        keyboardVisible: keyboardVisible,
       );
     }
     return NoteMarkdownBody(
@@ -643,6 +648,7 @@ class _NoteScreenState extends State<NoteScreen> {
       onChanged: _schedule,
       onOpenLink: _openLink,
       onOpenNote: _openNote,
+      keyboardVisible: keyboardVisible,
     );
   }
 
@@ -697,7 +703,9 @@ class _NoteScreenState extends State<NoteScreen> {
               onPrevious: () => _navigateSearch(-1),
               onNext: () => _navigateSearch(1),
             ),
-          Expanded(child: _body(blockMarkdownImages, navigation)),
+          Expanded(
+            child: _body(blockMarkdownImages, navigation, keyboardVisible),
+          ),
         ],
       ),
       drawer: navigation.entries.isEmpty

@@ -383,6 +383,47 @@ class _TaskRowState extends State<_TaskRow> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Die Liste steht oberhalb des Eingabefelds, damit sie am unteren
+        // Bildschirmrand nicht aus dem sichtbaren Bereich herausragt.
+        if (matches.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 56, right: 8, bottom: 4),
+            // Taps hier zählen als "im Textfeld", der Fokus bleibt erhalten.
+            child: TextFieldTapRegion(
+              child: Card(
+                margin: EdgeInsets.zero,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                      child: Text(
+                        tr('already_exists'),
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                    ),
+                    for (final m in matches)
+                      ListTile(
+                        dense: true,
+                        leading: Icon(
+                          m.done
+                              ? Icons.check_box
+                              : Icons.check_box_outline_blank,
+                          size: 20,
+                        ),
+                        title: Text(
+                          m.text,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: m.done ? Text(tr('done_reopen')) : null,
+                        onTap: () => host.edit.reuse(t, m),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         Row(
           children: [
             // Griff zum Umsortieren (Drag-and-drop).
@@ -486,47 +527,6 @@ class _TaskRowState extends State<_TaskRow> {
             ],
           ],
         ),
-        // Vorschlagsliste „Bereits vorhanden“: Tipp übernimmt den vorhandenen
-        // Eintrag (auch einen erledigten) und verwirft den neuen.
-        if (matches.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(left: 56, right: 8, bottom: 4),
-            // Taps hier zählen als "im Textfeld", der Fokus bleibt erhalten.
-            child: TextFieldTapRegion(
-              child: Card(
-                margin: EdgeInsets.zero,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                      child: Text(
-                        tr('already_exists'),
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                    ),
-                    for (final m in matches)
-                      ListTile(
-                        dense: true,
-                        leading: Icon(
-                          m.done
-                              ? Icons.check_box
-                              : Icons.check_box_outline_blank,
-                          size: 20,
-                        ),
-                        title: Text(
-                          m.text,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: m.done ? Text(tr('done_reopen')) : null,
-                        onTap: () => host.edit.reuse(t, m),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
       ],
     );
   }

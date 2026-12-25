@@ -8,6 +8,7 @@ export 'note_attachment.dart';
 export 'note_location.dart';
 export 'note_relation.dart';
 
+/// Sichtbarkeitszustand einer Notiz im lokalen Bestand.
 enum NoteState { normal, archived }
 
 List<Note> filterNotesByQuery(Iterable<Note> notes, String query) {
@@ -22,6 +23,11 @@ List<Note> filterNotesByQuery(Iterable<Note> notes, String query) {
       .toList();
 }
 
+/// Vollständiges Datenmodell einer Notiz.
+///
+/// Enthält den Markdown-Inhalt, Synchronisationsmetadaten, Anlagen,
+/// Verknüpfungen und optionalen Standort. Lokale Änderungen werden über
+/// [dirty] und [dirtyFields] erfasst.
 class Note {
   String id;
   String content;

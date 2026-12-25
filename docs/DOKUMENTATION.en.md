@@ -2,7 +2,7 @@
 
 **Language:** [🇩🇪 Deutsch](DOKUMENTATION.de.md) · [🇬🇧 English](DOKUMENTATION.en.md)
 
-This page describes **how the app is structured and what it does in detail**. An introduction for users and the setup of the development environment can be found in the **[README](../README.en.md)**.
+This page describes **how the app is structured and what it does in detail**. An introduction for users and the setup of the development environment can be found in the **[README](../README.md)**.
 
 > ℹ️ Labels in quotation marks, such as „Meine Notizen öffnen“, are the German texts shown in the app. The app is available in several languages; the labels are quoted here as they appear in the German version.
 
@@ -55,7 +55,7 @@ Basic principles:
 - **Markdown as the format:** A note is a single Markdown text (`content`). The list view is only a convenient editing interface on top of it – what is stored is always Markdown.
 - **Local first:** Every change is saved locally first and only then sent to the server (with a delay).
 - **State and work are separate:** `AppState` manages state and settings and coordinates. The actual work (sending, backup, attachment files, widget) is done by small services in `lib/daten/`. The public interface of `AppState` stayed the same.
-- **Screens only coordinate:** Large screens are split into building blocks (`lib/ui/helfer/…`) and dialogs (`lib/ui/dialoge/…`).
+- **Screens only coordinate:** Large screens are split into feature folders below `lib/ui/` and reusable widgets below `lib/ui/gemeinsam/`.
 
 ---
 
@@ -86,62 +86,58 @@ android/app/src/main/
 | File | Purpose |
 |------|---------|
 | `main.dart` | Entry point. Initializes `AppState` and the widget, builds `MaterialApp` (light/dark/system/paper), processes widget links (`openWidgetUri`) and forwards app lifecycle events to `AppState`. |
-| **`daten/modelle/`** | |
-| `daten/modelle/note.dart` | Data model `Note` including attachments, location, relations, title detection and JSON/server conversion. |
-| `daten/modelle/task_doc.dart` | Markdown parser/serializer for lists (`Task`, `TaskSeg`, `TextSeg`), helper functions for tasks and the widget preview (`widgetPreview`). |
-| `daten/modelle/saved_view.dart`, `daten/modelle/space.dart` | Local filter view and Memos space. |
-| **`daten/`** | |
-| `daten/app_state.dart` | Central state: notes, settings, navigation, backup settings. Delegates work to the services and implements `SyncHost` for the `SyncService`. |
-| **`daten/`** | |
-| `daten/api.dart` | `MemosApi`: HTTP access to the Memos REST API. |
-| `daten/sync_service.dart` | `SyncService`: sending notes to the server (delayed, immediately, in bulk), full synchronization, `mergeNotes` (pure merge function). Also contains the `SyncHost` interface. |
-| `daten/backup_service.dart` | `BackupService`: choose and check the backup folder, write the ZIP to the folder (Android SAF or file system), rotation `…_1.zip` to `…_n.zip`. |
-| `daten/attachment_service.dart` | `AttachmentService`: store attachment files locally (from path, bytes or stream), delete them, load and cache server attachments. |
-| `daten/widget_service.dart` | `WidgetService`: create thumbnails for the widget and update the widget. |
-| `daten/store.dart` | Entry point of local storage; only exports the files in `daten/store/`. |
-| `daten/store/local_store.dart` | `LocalStore`: read/write SQLite, sync status, attachment cache. |
-| `daten/store/schema.dart` | Database tables and schema version. |
-| `daten/store/local_data.dart` | `LocalData`: snapshot returned by `load()`. |
-| `daten/store/backup_archive.dart` | `BackupArchive`: ZIP format of the backup (create and import). |
-| `daten/log.dart` | `LogService`: optional, size-limited log file; sharing via the system share menu. |
-| `daten/locales.dart` | Load language files, `tr()` for translating. |
+| **`daten/notizen/`** | |
+| `daten/notizen/note.dart` | Data model `Note` including attachments, location, relations, title detection and JSON/server conversion. |
+| `daten/notizen/note_attachment.dart`, `note_location.dart`, `note_relation.dart`, `pending_attachment.dart` | Attachments, pending uploads, location and reference relations. |
+| **`daten/ansichten/`** | |
+| `daten/ansichten/saved_view.dart`, `daten/ansichten/space.dart` | Local filter views and Memos spaces. |
+| **`daten/zustand/`** | |
+| `daten/zustand/app_state.dart` | Central state: notes, settings, navigation and backup settings. Delegates work to services and implements `SyncHost`. |
+| **`daten/sync/`, `daten/appdb/`, `daten/medien/`, `daten/backup/`** | |
+| `daten/sync/sync_service.dart` | Sends notes, performs a full sync and merges local/server state. |
+| `daten/appdb/local_store.dart` | Reads and writes the SQLite database, sync metadata and attachment cache. |
+| `daten/appdb/schema.dart` | Database tables and schema version. |
+| `daten/appdb/local_data.dart` | Snapshot returned by `load()`. |
+| `daten/backup/backup_archive.dart` | ZIP backup format (create and import). |
+| `daten/medien/attachment_service.dart` | Stores attachment files locally, downloads server attachments and uploads pending media. |
+| `core/log.dart` | Optional size-limited log file and sharing via the system share menu. |
+| `core/locales.dart` | Loads language data and provides `tr()` translations. |
 | **`ui/`** | |
-| `ui/home_screen.dart` | Home screen: title bar with search and sync, banners, list of note cards. |
-| `ui/note_screen.dart` | Note screen: coordinates view, editor, Markdown mode, search and the „+“ menu. |
-| `ui/settings_screen.dart` | Server, token, HTTPS switch, appearance, editing, import & export, logging. |
+| `ui/hauptanzeige/home_screen.dart` | Home screen: title bar with search and sync, banners, list of note cards. |
+| `ui/notiz/note_screen.dart` | Note screen: coordinates view, editor, Markdown mode, search and the „+“ menu. |
+| `ui/einstellungen/settings_screen.dart` | Server, token, HTTPS switch, appearance, editing, import & export, logging. |
 | **`ui/hauptanzeige/`** | |
 | `ui/hauptanzeige/home_drawer.dart` | Side menu: all notes, archive, spaces, views, tags, settings. |
 | `ui/hauptanzeige/note_card.dart` | Note card with action menu and status icons; `shareNote`. |
 | `ui/hauptanzeige/note_preview.dart` | Preview on the card (`NotePreview`, `HomeAttachmentPreview`, `TaskPreview`). |
 | **`ui/notiz/`** | |
-| `ui/notiz/note_toolbar.dart` | Markdown toolbar. |
-| `ui/notiz/note_search_bar.dart` | Search bar and `findSearchMatches`. |
-| `ui/notiz/note_attachment_section.dart` | Attachments, pending uploads, image preview. |
-| `ui/notiz/note_location_section.dart` | Location row and „add location“. |
-| `ui/notiz/note_relation_section.dart` | Linked notes and „link note“. |
-| `ui/notiz/note_media_actions.dart` | „+“ menu and media actions (file, image, photo, drawing, markup, audio). |
-| **other `ui/helfer/`** | |
-| `ui/notiz/note_suported_edit.dart` | Interactive list (tasks, bullet list, numbered list) in the view. |
-| `ui/helfer/menu_helpers.dart` | `menuLabel`, `visibilityIcon`, `visibilityLabel` (previously duplicated in two screens). |
-| `ui/helfer/show_message.dart` | `showMessage`: SnackBar that only appears while the context is still mounted. |
-| `ui/helfer/markdown_image_blocker.dart`, `ui/helfer/app_version_text.dart`, `ui/helfer/language_section.dart` | Image blocking, version display, language selection. |
-| **`ui/dialoge/`** | |
-| `ui/dialoge/space_dialogs.dart` | Create/edit/delete a space and choose a space for a note. |
-| `ui/dialoge/view_dialogs.dart` | Create/edit a saved view. |
-| `ui/dialoge/drawing_dialog.dart` | Drawing canvas (drawing and „mark image“). |
-| `ui/dialoge/memo_search_dialog.dart` | Search a note to link. |
+| `ui/notiz/markdown/note_toolbar.dart` | Markdown toolbar. |
+| `ui/gemeinsam/suche/note_search_bar.dart` | Search bar and `findSearchMatches`. |
+| `ui/notiz/anhaenge/note_attachment_section.dart` | Attachments, pending uploads, image preview. |
+| `ui/notiz/anhaenge/note_location.dart` | Location row and „add location“. |
+| `ui/notiz/anhaenge/note_linked_notes.dart` | Linked notes and „link note“. |
+| `ui/notiz/anhaenge/note_attachment_actions.dart` | „+“ menu and media actions (file, image, photo, drawing, markup, audio). |
+| **other `ui/gemeinsam/` and `ui/notiz/`** | |
+| `ui/notiz/editor/note_task_suported.dart` | Interactive list (tasks, bullet list, numbered list) in the view. |
+| `ui/gemeinsam/nachrichten/show_message.dart` | SnackBar that only appears while the context is still mounted. |
+| `ui/gemeinsam/markdown/markdown_image_blocker.dart`, `ui/gemeinsam/widgets/app_version_text.dart`, `ui/einstellungen/abschnitte/language_section.dart` | Image blocking, version display, language selection. |
+| **`ui/gemeinsam/dialoge/`** | |
+| `ui/gemeinsam/dialoge/space_dialogs.dart` | Create/edit/delete a space and choose a space for a note. |
+| `ui/gemeinsam/dialoge/view_dialogs.dart` | Create/edit a saved view. |
+| `ui/gemeinsam/dialoge/drawing_dialog.dart` | Drawing canvas (drawing and „mark image“). |
+| `ui/gemeinsam/dialoge/memo_search_dialog.dart` | Search a note to link. |
 
 #### Where do I change what?
 
 | I want to … | File |
 |-------------|------|
-| change **when/how** data is sent to the server | `daten/sync_service.dart` |
+| change **when/how** data is sent to the server | `daten/sync/sync_service.dart` |
 | change how server and local state are **merged** | `SyncService.mergeNotes` |
-| change a **backup target** or the rotation | `daten/backup_service.dart` |
-| change the **backup format** | `daten/store/backup_archive.dart` |
-| add a **table** | `daten/store/schema.dart` (and raise the version) |
-| handle **attachment** storage/loading differently | `daten/attachment_service.dart` |
-| change the **widget** (thumbnails, update) | `daten/widget_service.dart` and the Kotlin files |
+| change a **backup target** or the rotation | `daten/backup/backup_service.dart` |
+| change the **backup format** | `daten/backup/backup_archive.dart` |
+| add a **table** | `daten/appdb/schema.dart` (and raise the version) |
+| handle **attachment** storage/loading differently | `daten/medien/attachment_service.dart` |
+| change the **widget** (thumbnails, update) | `ui/widget/widget_service.dart` and the Kotlin files |
 | add an entry to the **„+“ menu** | `ui/notiz/note_media_actions.dart` |
 | extend the **toolbar** | `ui/notiz/note_toolbar.dart` |
 | change the **side menu** | `ui/hauptanzeige/home_drawer.dart` |
@@ -186,7 +182,7 @@ Important properties:
 - `isLocal` → `id` starts with `local-`.
 - `title` → first non-empty line, without the Markdown prefix (`#`, `-`, `* `, `[ ]`). Empty note: „Leere Notiz“ (“Empty note”).
 
-### List Model (`task_doc.dart`)
+### List Model (`ui/notiz/editor/note_task_suported.dart`)
 
 A document is split into **segments**:
 
@@ -425,9 +421,9 @@ Files up to 100 MB are first stored in the app's private storage and then transf
 
 ## 9. Screens
 
-### Home Screen (`ui/home_screen.dart`)
+### Home Screen (`ui/hauptanzeige/home_screen.dart`)
 
-The home screen is composed of its own building blocks: side menu (`ui/hauptanzeige/home_drawer.dart`), note card (`ui/hauptanzeige/note_card.dart`), card preview (`ui/hauptanzeige/note_preview.dart`) and dialogs (`ui/dialoge/space_dialogs.dart`, `ui/dialoge/view_dialogs.dart`).
+The home screen is composed of its own building blocks: side menu (`ui/hauptanzeige/home_drawer.dart`), note card (`ui/hauptanzeige/note_card.dart`), card preview (`ui/hauptanzeige/note_preview.dart`) and dialogs (`ui/gemeinsam/dialoge/space_dialogs.dart`, `ui/gemeinsam/dialoge/view_dialogs.dart`).
 
 - **Note cards:** heading plus preview for each note; completed tasks are hidden. Pinned notes appear at the top.
 - **Side menu:** all notes, archive, (if available) Memos spaces, locally stored views and all tags of normal notes. Space, view and tag lists are each limited to a third of the available menu area and scroll if needed; empty lists take no space.
@@ -441,7 +437,7 @@ The home screen is composed of its own building blocks: side menu (`ui/hauptanze
 - **Side menu:** app icon, „Meine Notizen – für UseMemo“, and at the bottom a compact „Einstellungen“ (“Settings”) row with the app version below.
 - **New note:** floating „+“ button.
 
-### Note (`ui/note_screen.dart`)
+### Note (`ui/notiz/note_screen.dart`)
 
 The screen coordinates modes, saving and search. The building blocks are in `ui/notiz/`:
 
@@ -479,7 +475,7 @@ Three modes, switchable at the top:
 
 **Title bar:** search in the note, visibility, widget selection and further menu (pin, archive, space).
 
-### Interactive List (`ui/notiz/note_suported_edit.dart`)
+### Interactive List (`ui/notiz/editor/note_task_suported.dart`)
 
 - **Row:** drag handle (drag and drop), checkbox (for tasks; with a „partial“ state if only some subtasks are done), directly editable text field, „+“ for an entry at the same level, menu with **Add subtask** and **Delete**.
 - **Bullet/numbered list:** instead of the checkbox, `-` or the running number is shown.
@@ -487,7 +483,7 @@ Three modes, switchable at the top:
 - **Avoiding duplicates:** when typing in a **new** entry, the app shows up to 4 existing tasks with matching text („Bereits vorhanden – antippen statt neu anlegen“, “Already exists – tap instead of creating a new one”). Tapping one reopens the existing entry (including completed ones, with subtasks) and discards the new one.
 - **Section „Erledigt (n)“ („Done (n)“):** collapsible, only for task lists. Shows completed tasks, including nested ones; tapping the checkbox reopens them.
 
-### Settings (`ui/settings_screen.dart`)
+### Settings (`ui/einstellungen/settings_screen.dart`)
 
 | Element | Function |
 |---------|----------|

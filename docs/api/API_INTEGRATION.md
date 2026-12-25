@@ -1,27 +1,27 @@
-# Integration der Versionsauswahl
+# Integration der Memos-API
 
-## Was im Paket bereits vorbereitet ist
+## Aktueller Stand
 
-- `lib/api/api_version_map.dart`: ordnet die in den gelieferten OpenAPI-Schemas dokumentierten Serverversionen einer Routenfamilie zu.
-- `lib/api/api_version_discovery.dart`: liest `version` über `GET /api/instance/profile` oder `GET /api/v1/instance/profile`.
-- Die Discovery-Funktion nutzt zwei Callbacks (`readCached`/`writeCached`), damit die App die Version zusammen mit URL und Token in ihrem bestehenden Secrets-Speicher ablegen kann.
-- `README.md` und `docs/endpoints.csv` enthalten den aus den acht gelieferten OpenAPI-Dateien erzeugten Endpunktvergleich.
+Der HTTP-Client liegt unter `lib/api/`. [MemosApiContract](../../lib/api/api_contract.dart) beschreibt die von der Anwendung verwendete Schnittstelle, [MemosApi](../../lib/api/versions/api_v1.dart) enthält den aktuellen `/api/...`-Adapter und `createMemosApi()` wählt die Implementierung zentral aus.
 
-## Bewusst noch nicht in den bestehenden Client eingehängt
+Die App verwendet derzeit nur eine API-Implementierung. Der Name `MemosApiV1Endpoints` bezeichnet die Endpunktgruppe des aktuellen Adapters; er ist nicht als automatische Unterstützung der älteren Memos-`/api/v1/...`-API implementiert.
 
-Die ZIP mit dem Dart-Code enthält `api.dart`, `api_config.dart`, `api_config.dart`, `api_contract.dart` und den Adapter `versions/api_v1.dart` samt Endpunkt-Mixin. Sie enthält aber **nicht** die Klasse bzw. Datei, die die Secrets speichert, und auch nicht den Aufrufer, der `createMemosApi()` beim Verbinden aufruft. Daher kann die Versionserkennung hier noch nicht sicher in den tatsächlichen App-Lebenszyklus eingebaut werden, ohne bestehende Aufrufe oder die Speicherung zu erraten.
+## Tatsächlich verwendete Routen
 
-Außerdem ist der vorhandene Adapter `MemosApi` aktuell auf `/api/...` fest verdrahtet, obwohl er `api_v1` heißt. Die älteren OpenAPI-Dateien verwenden dagegen `/api/v1/...`; das ist nicht nur ein String-Präfix: einzelne Ressourcen und Request-/Response-Schemas unterscheiden sich. Ein pauschales Umschalten des Präfixes wäre deshalb keine vollständige Kompatibilitätslösung.
+- Instanzprofil: `GET /api/instance/profile`
+- Memos: `/api/memos`
+- Anhänge: `/api/attachments` und `/api/memos/{memo}/attachments`
+- Arbeitsbereiche: `/api/spaces`
+- Relationen: `/api/memos/{memo}/relations`
 
-## Nächster Integrationsschritt
+Die konkrete Pfad- und Request-Implementierung befindet sich in `lib/api/versions/api_v1_endpoints.dart`.
 
-Bitte ergänze die Projektdatei(en), in denen
+## Versionserkennung
 
-1. Server-URL und Token in Secrets gespeichert/gelesen werden, und
-2. `createMemosApi()` aufgerufen und der API-Client an Services übergeben wird.
+Die App liest das Profil während der Synchronisierung und speichert die gemeldete Version im laufenden Zustand. Daraus wird kein anderer Adapter gewählt. Die vorhandenen OpenAPI-Dateien dienen als Vergleichs- und Implementierungsunterlage; sie aktivieren keine zusätzliche Laufzeitkompatibilität.
 
-Dann kann die Discovery in diesen Ablauf integriert werden: Cache lesen → falls leer Profil auf beiden Routen prüfen → `version` speichern → passende Adapterfamilie auswählen. Bei einem eindeutigen Route-/API-Kompatibilitätsfehler wird der Cache innerhalb der API-Schicht invalidiert, das Profil einmal neu gelesen und die Anfrage höchstens einmal wiederholt. Netzwerk-, Timeout-, Authentifizierungs- und fachliche 404-Fehler dürfen keinen Versionswechsel auslösen.
+Ältere Memos-Schemas mit `/api/v1/...` werden nicht automatisch unterstützt. Die aktuelle README definiert Memos 26.10.0 als unterstützte Mindestversion.
 
-## Hinweis zur Profilantwort
+## Hinweise zur Erweiterung
 
-Die mitgelieferten OpenAPI-Schemas definieren in `InstanceProfile` das Feld `version` (und `commit`). Die Profilantwort ist daher die dokumentierte Quelle für die Serverversion.
+Ein späterer v1/v2-Wechsel erfordert eine eigenständige Adapterimplementierung und eine nachvollziehbare Auswahl nach Serverprofil und Fähigkeiten. Ein bloßes Ersetzen des Pfadpräfixes ist wegen unterschiedlicher Schemas, Endpunkte und Funktionen nicht ausreichend.

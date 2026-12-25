@@ -12,6 +12,8 @@ import 'core/locales.dart';
 final navKey = GlobalKey<NavigatorState>();
 const _widgetChannel = MethodChannel('com.github.homehoster.mynoteapp/widget');
 
+/// Initialisiert Lokalisierung, gespeicherten Zustand und Widget-Einstellungen,
+/// bevor die Anwendung mit [AppState] als Provider gestartet wird.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await HomeWidget.setAppGroupId('group.com.github.homehoster.mynoteapp');
@@ -20,6 +22,8 @@ Future<void> main() async {
   runApp(ChangeNotifierProvider.value(value: state, child: const NotizApp()));
 }
 
+/// Repräsentiert die Material-App, verarbeitet Lebenszyklusereignisse und
+/// verbindet Android-Widget-Links mit der Navigation der Anwendung.
 class NotizApp extends StatefulWidget {
   const NotizApp({super.key});
   @override

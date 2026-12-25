@@ -1,3 +1,7 @@
+/// Referenzbeziehung zwischen einer Notiz und einer verknüpften Notiz.
+///
+/// Die optionalen Ausschnitte dienen der Vorschau; die technischen IDs werden
+/// für das Laden und Aktualisieren der Serverbeziehungen verwendet.
 class MemoRelation {
   final String memoId;
   final String relatedMemoId;

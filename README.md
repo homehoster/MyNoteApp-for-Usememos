@@ -22,7 +22,7 @@ The latest Android version is available directly from GitHub Releases:
 
 The main focus is **quick capture**: you create lists, tasks and headings with a tap – no Markdown knowledge required. If you like Markdown, switch to the **editor** and write everything as plain Markdown text.
 
-> 📖 A technical description of the code is available on its own page: **[Code documentation → docs/DOKUMENTATION.en.md](docs/DOKUMENTATION.en.md)** (German only)
+> 📖 A technical description of the code is available on its own page: **[Code documentation → docs/DOKUMENTATION.en.md](docs/DOKUMENTATION.en.md)**
 
 ---
 
@@ -101,7 +101,7 @@ The app also works without a server. If you want to sync your notes with your ow
 - Pull down on the home screen or tap the sync symbol to start synchronization manually.
 - The **Use HTTPS** switch sets the scheme in the URL field. HTTP is only intended for trusted networks (e.g. home networks) – the token is then transmitted unencrypted, and the app warns about it.
 - **Delete server URL & token** removes the credentials from the device. Local notes are kept.
-- If a note was changed on both the device **and** the server, the local version wins. Details: [Synchronization](docs/DOKUMENTATION.en.md#6-synchronisation) (German).
+- If a note was changed on both the device **and** the server, the local version wins. Details: [Synchronization](docs/DOKUMENTATION.en.md#6-synchronization).
 
 ---
 
@@ -133,7 +133,7 @@ If you want to run or develop the code yourself, you need the following tools.
 To download the repository: [https://git-scm.com/downloads](https://git-scm.com/downloads)
 
 
-### 3. Install the Flutter SDK
+### 2. Install the Flutter SDK
 
 The official guide covers Windows, macOS and Linux:
 
@@ -264,7 +264,7 @@ android/app/src/main/
 └── AndroidManifest.xml
 ```
 
-A description of every single file is available in the **[code documentation](docs/DOKUMENTATION.en.md)** (German).
+A description of every single file is available in the **[code documentation](docs/DOKUMENTATION.en.md)**.
 
 ---
 
@@ -314,7 +314,7 @@ git push github --delete v0.2.2
 
 | Page | Content |
 |------|---------|
-| 📖 [docs/DOKUMENTATION.en.md](docs/DOKUMENTATION.en.md) | Detailed code documentation (German): functions, data models, Markdown parser, synchronization, local storage, widget, security and dependencies |
+| 📖 [docs/DOKUMENTATION.en.md](docs/DOKUMENTATION.en.md) | Detailed code documentation: functions, data models, Markdown parser, synchronization, local storage, widget, security and dependencies |
 
 ---
 

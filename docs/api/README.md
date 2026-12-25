@@ -2,7 +2,7 @@
 
 ## Quellen und Umfang
 
-Die Endpunktmatrix wurde aus den mitgelieferten OpenAPI-YAML-Dateien erzeugt. Die Dateien liegen unverändert unter `docs/openapi/`. Die Angaben beschreiben dokumentierte Operationen, nicht zwingend die tatsächliche Verfügbarkeit eines konkreten Servers.
+Die Endpunktmatrix wurde aus den mitgelieferten OpenAPI-YAML-Dateien erzeugt. Die Dateien liegen unverändert unter `docs/api/openapi/`. Die Angaben beschreiben dokumentierte Operationen, nicht zwingend die tatsächliche Verfügbarkeit eines konkreten Servers.
 
 Offizielle Dokumentationsquelle: [Memos API-Dokumentation](https://usememos.com/docs/api/latest). Repository der Dokumentationsquellen: [usememos/dotcom – openapi](https://github.com/usememos/dotcom/tree/main/openapi).
 
@@ -17,14 +17,14 @@ Offizielle Dokumentationsquelle: [Memos API-Dokumentation](https://usememos.com/
 
 | Dokumentversion | API-Datei | Basis-Pfad | Endpunkte (Methode/Pfad) |
 |---|---|---|---:|
-| 0.26.x | [`v1_0-26-x.yaml`](docs/openapi/v1_0-26-x.yaml) | `/api/v1` | 58 |
-| 0.27.x | [`v1_0-27-x.yaml`](docs/openapi/v1_0-27-x.yaml) | `/api/v1` | 63 |
-| 0.28.x | [`v1_0-28-x.yaml`](docs/openapi/v1_0-28-x.yaml) | `/api/v1` | 67 |
-| 0.29.x | [`v1_0-29-x.yaml`](docs/openapi/v1_0-29-x.yaml) | `/api/v1` | 72 |
-| 0.30.x | [`v1_0-30-x.yaml`](docs/openapi/v1_0-30-x.yaml) | `/api/v1` | 73 |
-| 0.31.x | [`v1_0-31-x.yaml`](docs/openapi/v1_0-31-x.yaml) | `/api/v1` | 92 |
-| 26.10.0 | [`v2_26-10-0.yaml`](docs/openapi/v2_26-10-0.yaml) | `/api` | 93 |
-| 26.11.3 | [`v2_26-11-3.yaml`](docs/openapi/v2_26-11-3.yaml) | `/api` | 95 |
+| 0.26.x | [`v1_0-26-x.yaml`](openapi/v1_0-26-x.yaml) | `/api/v1` | 58 |
+| 0.27.x | [`v1_0-27-x.yaml`](openapi/v1_0-27-x.yaml) | `/api/v1` | 63 |
+| 0.28.x | [`v1_0-28-x.yaml`](openapi/v1_0-28-x.yaml) | `/api/v1` | 67 |
+| 0.29.x | [`v1_0-29-x.yaml`](openapi/v1_0-29-x.yaml) | `/api/v1` | 72 |
+| 0.30.x | [`v1_0-30-x.yaml`](openapi/v1_0-30-x.yaml) | `/api/v1` | 73 |
+| 0.31.x | [`v1_0-31-x.yaml`](openapi/v1_0-31-x.yaml) | `/api/v1` | 92 |
+| 26.10.0 | [`v2_26-10-0.yaml`](openapi/v2_26-10-0.yaml) | `/api` | 93 |
+| 26.11.3 | [`v2_26-11-3.yaml`](openapi/v2_26-11-3.yaml) | `/api` | 95 |
 
 ## Vollständige Endpunktmatrix
 

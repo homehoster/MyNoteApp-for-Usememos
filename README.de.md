@@ -35,7 +35,7 @@ Das Hauptaugenmerk liegt auf einer **leichten Erfassung**: Listen, Aufgaben und 
 5. [Installation der Entwicklungsumgebung](#installation-der-entwicklungsumgebung)
 6. [App starten und bauen](#app-starten-und-bauen)
 7. [Projektstruktur](#projektstruktur)
-8. [Neues Release veröffentlichen (Workflow)](#github)
+8. [Neues Release veröffentlichen (Workflow)](#-neues-release-veröffentlichen-workflow)
 9. [Dokumentation](#dokumentation)
 
 ---
@@ -183,6 +183,14 @@ Anleitung zur Editor-Einrichtung: <https://docs.flutter.dev/get-started/editor>
 
 Offizielle Anleitung: <https://docs.flutter.dev/platform-integration/android/setup>
 
+### 5. Für iOS (nur macOS)
+
+1. **Xcode** aus dem Mac App Store installieren: <https://developer.apple.com/xcode/>
+2. **CocoaPods** installieren: <https://guides.cocoapods.org/using/getting-started.html>
+3. Xcode einmal starten und die Lizenz bestätigen.
+
+Offizielle Anleitung: <https://docs.flutter.dev/platform-integration/ios/setup>
+
 ### 6. Testgerät bereitstellen
 
 - **Echtes Android-Handy:** Entwickleroptionen und USB-Debugging aktivieren, per USB anschließen.
@@ -255,7 +263,6 @@ android/app/src/main/
 Eine Beschreibung jeder einzelnen Datei findest du in der **[Code-Dokumentation](docs/DOKUMENTATION.de.md)**.
 
 ---
-## GitHub
 ## 🚀 Neues Release veröffentlichen (Workflow)
 
 Dieses Repository nutzt **GitHub Actions** (`.github/workflows/release-apk.yml`), um bei jedem neuen Versions-Tag automatisch eine Release-APK zu bauen und unter **Releases** zu veröffentlichen.
